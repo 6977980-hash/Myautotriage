@@ -72,61 +72,12 @@
 
 	// ---- Dates -----------------------------------------------------------
 
-	function parseDate( v ) {
-		var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec( v || '' );
-		return m ? Date.UTC( +m[1], +m[2] - 1, +m[3] ) : null;
-	}
-
-	function today() {
-		var n = new Date();
-		return Date.UTC( n.getFullYear(), n.getMonth(), n.getDate() );
-	}
+	var dates = MAT.dates;
+	var parseDate = dates.parse;
+	var today = dates.today;
 
 	function fmt( t ) {
 		return new Date( t ).toLocaleDateString( 'en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' } );
-	}
-
-	function addDays( t, n, business ) {
-		if ( ! business ) {
-			return t + n * DAY;
-		}
-		var d = t;
-		while ( n > 0 ) {
-			d += DAY;
-			var wd = new Date( d ).getUTCDay();
-			if ( wd !== 0 && wd !== 6 ) {
-				n--;
-			}
-		}
-		return d;
-	}
-
-	function addYears( t, n ) {
-		var d = new Date( t );
-		d.setUTCFullYear( d.getUTCFullYear() + n );
-		return d.getTime();
-	}
-
-	/**
-	 * Read a rule like "15 working days after proof of loss".
-	 * Returns { days, business, from } or null when it has no number.
-	 * from: 'report' or 'pol'; null when the start can't be dated.
-	 */
-	function readRule( text, defaultFrom ) {
-		var m = /^(\d+)\s+(calendar\s+|business\s+|working\s+)?days?\b(.*)$/i.exec( text || '' );
-		if ( ! m ) {
-			return null;
-		}
-		var rest = m[3].toLowerCase();
-		var from = defaultFrom;
-		if ( /proof of (loss|claim)|complete (claim|proof)|claim forms/.test( rest ) ) {
-			from = 'pol';
-		} else if ( /notice of (claim|loss)|claim is received|the claim and bills/.test( rest ) ) {
-			from = 'report';
-		} else if ( /after/.test( rest ) ) {
-			from = null;
-		}
-		return { days: +m[1], business: !! m[2] && ! /calendar/i.test( m[2] ), from: from };
 	}
 
 	// ---- Alerts ----------------------------------------------------------
@@ -135,56 +86,62 @@
 		return '<li class="mat-diary-alert mat-diary-alert--' + level + '"><strong>' + MAT.escape( title ) + '</strong>' + ( text ? '<p>' + MAT.escape( text ) + '</p>' : '' ) + '</li>';
 	}
 
-	function deadlineAlert( label, rule, text, dates ) {
-		var start = rule.from === 'pol' ? dates.pol : dates.reported;
-		if ( start === null ) {
-			return alertItem( 'info', label + ': ' + text, rule.from === 'pol' ? 'Enter the date the insurer got your proof of loss to see the date.' : 'Enter the date you reported the claim to see the date.' );
+	function deadlineAlert( label, r, now ) {
+		if ( ! r.due ) {
+			return alertItem( 'info', label + ': ' + r.text, r.reason );
 		}
-		var due = addDays( start, rule.days, rule.business );
-		var left = Math.round( ( due - dates.now ) / DAY );
+		var left = Math.round( ( r.due - now ) / DAY );
 		var when = left < 0 ? Math.abs( left ) + ' days ago' : ( left === 0 ? 'today' : 'in ' + left + ' days' );
-		return alertItem( left < 0 ? 'warn' : ( left <= 5 ? 'soon' : 'info' ), label + ' by ' + fmt( due ) + ' (' + when + ')', 'Rule: ' + text + '.' );
+		return alertItem( left < 0 ? 'warn' : ( left <= 5 ? 'soon' : 'info' ), label + ' by ' + fmt( r.due ) + ' (' + when + ')', 'Rule: ' + r.text + ', counted from ' + r.from + '.' + ( r.note ? ' ' + r.note : '' ) );
 	}
 
 	function renderAlerts() {
 		var c = store.claim;
 		var s = states[ c.state ];
-		var dates = { reported: parseDate( c.reported ), pol: parseDate( c.pol ), loss: parseDate( c.loss ), now: today() };
+		var given = { notice: parseDate( c.reported ), proof: parseDate( c.pol ) };
+		var loss = parseDate( c.loss );
+		var now = today();
 		var items = [];
 
 		if ( s && s.acknowledge ) {
-			var ack = readRule( s.acknowledge, 'report' );
-			var decide = readRule( s.decide, 'pol' );
-			var answered = store.entries.some( function ( e ) { return e.type !== 'sent' && e.type !== 'docs' && e.type !== 'note'; } );
-			if ( ack && ! answered ) {
-				items.push( deadlineAlert( 'Insurer should acknowledge your claim', ack, s.acknowledge, dates ) );
-			}
-			var decided = store.entries.some( function ( e ) { return e.type === 'offer' || e.type === 'payment' || e.type === 'denial'; } );
-			if ( decide && decide.from && ! decided ) {
-				items.push( deadlineAlert( 'Insurer should accept or deny the claim', decide, s.decide, dates ) );
-			} else if ( ! decided ) {
-				items.push( alertItem( 'info', 'Decision deadline: ' + s.decide, '' ) );
-			}
-			if ( c.party === 'other' ) {
-				items.push( alertItem( 'info', 'These claim deadlines are mostly written for claims on your own policy', 'Many states apply some of them to claims against the other driver\'s insurer too. Your state page lists the rule.' ) );
+			// Older diaries have no answer here; the form shows "My own insurer".
+			var party = c.party || 'own';
+			var blocked = dates.scope( s, party );
+			if ( blocked ) {
+				items.push( alertItem( 'info', 'No claim deadline to show', blocked + ( party === 'other' ? ' Ask the adjuster for a decision date in writing and log it below.' : '' ) ) );
+			} else {
+				var ack = dates.due( s, 'acknowledge', given, party );
+				var decide = dates.due( s, 'decide', given, party );
+				var answered = store.entries.some( function ( e ) { return e.type !== 'sent' && e.type !== 'docs' && e.type !== 'note'; } );
+				if ( ( ack.due || ack.missing ) && ! answered ) {
+					items.push( deadlineAlert( 'Insurer should acknowledge your claim', ack, now ) );
+				}
+				var decided = store.entries.some( function ( e ) { return e.type === 'offer' || e.type === 'payment' || e.type === 'denial'; } );
+				if ( ! decided ) {
+					items.push( deadlineAlert( decide.due || decide.missing ? 'Insurer should accept or deny the claim' : 'Decision deadline', decide, now ) );
+				}
+				if ( s.note ) {
+					items.push( alertItem( 'info', 'About ' + s.name + '\'s rule', s.note ) );
+				}
 			}
 		} else if ( ! s ) {
 			items.push( alertItem( 'info', 'Choose your state to see its claim deadlines', '' ) );
 		}
 
-		if ( s && s.sol && dates.loss !== null ) {
-			var inj = addYears( dates.loss, s.sol.injury_years );
+		if ( s && s.sol && loss !== null ) {
+			var sol = dates.lawsuit( s.sol, loss );
+			var inj = dates.addYears( loss, sol.injury_years );
 			var line = 'Injury claims: ' + fmt( inj ) + '.';
-			if ( s.sol.property_years ) {
-				line += ' Property damage: ' + fmt( addYears( dates.loss, s.sol.property_years ) ) + '.';
+			if ( sol.property_years ) {
+				line += ' Property damage: ' + fmt( dates.addYears( loss, sol.property_years ) ) + '.';
 			}
-			items.push( alertItem( inj - dates.now < 90 * DAY ? 'soon' : 'info', 'Last day to sue, counted from the accident', line + ' Exceptions can change this, so confirm with a lawyer if it is close.' ) );
+			items.push( alertItem( inj - now < 90 * DAY ? 'soon' : 'info', 'Last day to sue the other driver, counted from the accident', line + ' Exceptions can change this, so confirm with a lawyer if it is close.' ) );
 		}
 
 		// Promises that have passed with nothing logged after them.
 		store.entries.forEach( function ( e ) {
 			var due = parseDate( e.due );
-			if ( ! e.promise || due === null || due >= dates.now ) {
+			if ( ! e.promise || due === null || due >= now ) {
 				return;
 			}
 			var later = store.entries.some( function ( o ) {
@@ -208,7 +165,7 @@
 			}
 		} );
 		if ( lastOut && ! replied ) {
-			var waited = Math.round( ( dates.now - parseDate( lastOut.date ) ) / DAY );
+			var waited = Math.round( ( now - parseDate( lastOut.date ) ) / DAY );
 			if ( waited > REPLY_DAYS ) {
 				items.push( alertItem( 'warn', 'No reply logged for ' + waited + ' days', 'Your last message was on ' + fmt( parseDate( lastOut.date ) ) + '. The NAIC model rule many states follow expects a reply within ' + REPLY_DAYS + ' days to a communication that expects one. Send a written follow-up; if it is ignored, a complaint to your state insurance department is free.' ) );
 			}

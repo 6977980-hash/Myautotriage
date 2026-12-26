@@ -11,7 +11,7 @@
  */
 
 get_header();
-wp_enqueue_script( 'mat-diary', MAT_URI . '/assets/js/claim-diary.js', array( 'mat-tools' ), MAT_VERSION, true );
+wp_enqueue_script( 'mat-diary', MAT_URI . '/assets/js/claim-diary.js', array( 'mat-tools', 'mat-dates' ), MAT_VERSION, true );
 
 $mat_diary_states = array();
 foreach ( mat_state_laws() as $mat_diary_state ) {
@@ -20,6 +20,14 @@ foreach ( mat_state_laws() as $mat_diary_state ) {
 		$item['acknowledge'] = $mat_diary_state['deadlines']['acknowledge'];
 		$item['decide']      = $mat_diary_state['deadlines']['decide'];
 		$item['pay']         = $mat_diary_state['deadlines']['pay'];
+		$item['party']       = $mat_diary_state['deadlines']['party'];
+		$item['rules']       = $mat_diary_state['deadlines']['rules'];
+		if ( ! empty( $mat_diary_state['deadlines']['holidays'] ) ) {
+			$item['holidays'] = $mat_diary_state['deadlines']['holidays'];
+		}
+		if ( ! empty( $mat_diary_state['deadlines']['note'] ) ) {
+			$item['note'] = $mat_diary_state['deadlines']['note'];
+		}
 	}
 	if ( ! empty( $mat_diary_state['facts']['lawsuit_deadline']['injury_years'] ) ) {
 		$item['sol'] = $mat_diary_state['facts']['lawsuit_deadline'];

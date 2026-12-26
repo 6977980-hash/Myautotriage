@@ -3,6 +3,9 @@
  *
  * Shortfall = Loan/Lease Payoff Balance - (Insurer ACV Settlement - Deductible)
  *
+ * People often have only the net payment, with the deductible already taken
+ * off. The form asks which it is, so the deductible is subtracted once.
+ *
  * With the optional contract details it also splits the shortfall into
  * what GAP should pay and what usually stays with the borrower: past-due
  * amounts, refunds on cancelled add-ons, loan above the GAP contract's
@@ -94,6 +97,10 @@
 			return;
 		}
 		var v = r.values;
+		var net = document.getElementById( 'mat-gap-basis' ).value === 'after';
+		if ( net ) {
+			v.acv += v.deductible;
+		}
 		var hasGap = document.getElementById( 'mat-gap-has-gap' ).value;
 
 		var insurerPayout = Math.max( 0, v.acv - v.deductible );

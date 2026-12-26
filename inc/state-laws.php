@@ -148,6 +148,24 @@ function mat_state_hub_url() {
 }
 
 /**
+ * Whether the law says "exceeds" (true) or "or more" (false).
+ */
+function mat_state_total_loss_is_over( $state ) {
+	return isset( $state['total_loss']['comparator'] ) && 'gt' === $state['total_loss']['comparator'];
+}
+
+/**
+ * Whose claims a state's deadlines cover. "first" was checked against the
+ * law; the rest have not been, and the page says so.
+ */
+function mat_state_deadline_scope( $state ) {
+	if ( isset( $state['deadlines']['party'] ) && 'first' === $state['deadlines']['party'] ) {
+		return __( 'These deadlines protect people claiming on their own policy. They do not set a date for a claim against the other driver\'s insurer.', 'myautotriage' );
+	}
+	return __( 'These deadlines are written for claims with your own insurer. We have not confirmed whether they also cover a claim against the other driver\'s insurer.', 'myautotriage' );
+}
+
+/**
  * Plain-English total-loss rule for a state, e.g. "75% of actual cash value".
  */
 function mat_state_total_loss_rule( $state ) {
@@ -156,8 +174,16 @@ function mat_state_total_loss_rule( $state ) {
 		return '';
 	}
 	if ( 'percentage' === $tl['type'] && ! empty( $tl['threshold'] ) ) {
+		$pct = round( $tl['threshold'] * 100 );
+		if ( mat_state_total_loss_is_over( $state ) ) {
+			/* translators: %d: percentage */
+			return sprintf( __( 'Repairs cost more than %d%% of the car\'s actual cash value', 'myautotriage' ), $pct );
+		}
 		/* translators: %d: percentage */
-		return sprintf( __( 'Repairs cost %d%% or more of the car\'s actual cash value', 'myautotriage' ), round( $tl['threshold'] * 100 ) );
+		return sprintf( __( 'Repairs cost %d%% or more of the car\'s actual cash value', 'myautotriage' ), $pct );
+	}
+	if ( 'formula' === $tl['type'] && mat_state_total_loss_is_over( $state ) ) {
+		return __( 'Repair cost plus salvage value is more than the car\'s actual cash value (total loss formula)', 'myautotriage' );
 	}
 	if ( 'formula' === $tl['type'] ) {
 		return __( 'Repair cost plus salvage value meets or exceeds the car\'s actual cash value (total loss formula)', 'myautotriage' );
@@ -310,7 +336,7 @@ function mat_state_meta_description( $state ) {
 			'at_fault' => __( 'an at-fault state', 'myautotriage' ),
 		);
 		/* translators: 1: state name, 2: fault system, 3: decision deadline, 4: total loss rule */
-		return mat_truncate_meta( sprintf( __( '%1$s is %2$s. Insurers must accept or deny a claim %3$s; total loss rule: %4$s. With legal citations.', 'myautotriage' ), $state['name'], $sys_phrase[ $sys['type'] ], mat_state_within( $d['decide'] ), lcfirst( mat_state_total_loss_label( $state ) ) ) );
+		return mat_truncate_meta( sprintf( __( '%1$s is %2$s. Your own insurer must accept or deny a claim %3$s; total loss rule: %4$s. With legal citations.', 'myautotriage' ), $state['name'], $sys_phrase[ $sys['type'] ], mat_state_within( $d['decide'] ), lcfirst( mat_state_total_loss_label( $state ) ) ) );
 	}
 	/* translators: %s: state name */
 	return sprintf( __( '%s car insurance claim rules: how long insurers have to handle your claim, when a car is a total loss, and free tools to back up your claim.', 'myautotriage' ), $state['name'] );
@@ -381,7 +407,7 @@ function mat_state_faqs( $state ) {
 			/* translators: %s: state name */
 			'question' => sprintf( __( 'How long does an insurance company have to pay a claim in %s?', 'myautotriage' ), $state['name'] ),
 			/* translators: 1: state name, 2: decide, 3: pay */
-			'answer'   => sprintf( __( 'In %1$s the insurer must accept or deny the claim %2$s, and pay %3$s. The clock generally starts once the insurer has the proof of loss it asked for, so keep a dated record of what you sent.', 'myautotriage' ), $state['name'], mat_state_within( $d['decide'] ), mat_state_within( $d['pay'] ) ),
+			'answer'   => sprintf( __( 'On a claim with your own insurer in %1$s, it must accept or deny the claim %2$s, and pay %3$s. The clock generally starts once the insurer has the proof of loss it asked for, so keep a dated record of what you sent.', 'myautotriage' ), $state['name'], mat_state_within( $d['decide'] ), mat_state_within( $d['pay'] ) ) . ' ' . mat_state_deadline_scope( $state ),
 		);
 	}
 	if ( $state['total_loss'] ) {
@@ -391,6 +417,7 @@ function mat_state_faqs( $state ) {
 			/* translators: 1: state name, 2: rule */
 			'answer'   => sprintf( __( 'In %1$s: %2$s.', 'myautotriage' ), $state['name'], lcfirst( mat_state_total_loss_rule( $state ) ) )
 				. ( empty( $state['total_loss']['note'] ) ? '' : ' ' . $state['total_loss']['note'] )
+				. ' ' . __( 'The insurer can also total a car when repairs don\'t make economic sense.', 'myautotriage' )
 				. ' ' . __( 'You can challenge the actual cash value the insurer uses.', 'myautotriage' ),
 		);
 	}

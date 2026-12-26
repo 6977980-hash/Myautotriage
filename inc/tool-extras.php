@@ -62,21 +62,21 @@ function mat_get_tool_extras() {
 		),
 
 		'total-loss-threshold-calculator' => array(
-			'short' => __( 'Is your car totaled? It is when repairs cost more than the law or the insurer allows. 25 states set a percentage of the car\'s actual cash value, from 65% to 100%; 5 use the Total Loss Formula (repair cost plus salvage value at or above the car\'s value); in the other 21 the insurer decides, usually with that formula.', 'myautotriage' ),
+			'short' => __( 'Is your car totaled? It is when repairs cost more than the law or the insurer allows. 25 states set a percentage of the car\'s actual cash value, from 65% to 100%, often as a salvage title rule; 5 use the Total Loss Formula (repair cost plus salvage value at or above the car\'s value); in the other 21 the insurer decides, usually with that formula.', 'myautotriage' ),
 			'example' => array(
 				'title' => __( 'Worked example', 'myautotriage' ),
 				'html'  => '<p>' . __( 'Your car\'s actual cash value is $12,000 and the repair estimate is $9,000. That is 75% of its value.', 'myautotriage' ) . '</p>'
 					. '<ul>'
-					. '<li>' . __( 'New York (75% threshold): $9,000 reaches 75%, so the car meets the total loss threshold.', 'myautotriage' ) . '</li>'
-					. '<li>' . __( 'Texas (100% threshold): $9,000 is below 100% of value, so the threshold is not met and the car would normally be repaired.', 'myautotriage' ) . '</li>'
+					. '<li>' . __( 'New York (more than 75%): $9,000 is exactly 75%, so the salvage title rule is not met. At $9,001 it would be.', 'myautotriage' ) . '</li>'
+					. '<li>' . __( 'Texas (more than 100%): $9,000 is well below the car\'s value, so the salvage title rule is not met.', 'myautotriage' ) . '</li>'
 					. '<li>' . __( 'Pennsylvania (Total Loss Formula): add the estimated salvage value. If salvage is $3,500, then $9,000 + $3,500 = $12,500, which exceeds $12,000, so the formula points to a total loss.', 'myautotriage' ) . '</li>'
 					. '</ul>'
-					. '<p>' . __( 'Insurers can usually choose to total a car below the threshold if repairing it is not economical. The threshold tells you when they must, which matters most when you think a car is being repaired that should have been totaled, or the other way round.', 'myautotriage' ) . '</p>',
+					. '<p>' . __( 'Insurers can usually choose to total a car below the threshold if repairing it is not economical. A state percentage mostly decides when the car needs a salvage title, which matters most when you think a car is being repaired that should have been totaled, or the other way round.', 'myautotriage' ) . '</p>',
 			),
 			'faqs' => array(
 				array(
 					'question' => __( 'How do I know if my car is totaled?', 'myautotriage' ),
-					'answer'   => __( 'Compare the repair estimate with the car\'s actual cash value (what it was worth just before the crash). In a percentage state, the car is totaled once repairs reach that share of the value, for example 75%. In a Total Loss Formula state, add the salvage value to the repair cost and compare the total with the value. Enter the three numbers above to see the result for your state.', 'myautotriage' ),
+					'answer'   => __( 'Compare the repair estimate with the car\'s actual cash value (what it was worth just before the crash). In a percentage state, compare the repair cost with that share of the value, for example 75%; some laws need it to be exceeded, not just reached. In a Total Loss Formula state, add the salvage value to the repair cost and compare the total with the value. Enter the three numbers above to see the result for your state.', 'myautotriage' ),
 				),
 				array(
 					'question' => __( 'How much will insurance pay for my totaled car?', 'myautotriage' ),
@@ -193,7 +193,7 @@ function mat_get_tool_extras() {
 				),
 				array(
 					'question' => __( 'Are these deadlines in calendar days or business days?', 'myautotriage' ),
-					'answer'   => __( 'It varies by state, and the table says which. Texas, for example, uses business days, while California uses calendar days.', 'myautotriage' ),
+					'answer'   => __( 'It varies by state, and the table says which. Texas, for example, gives your own insurer 15 calendar days to acknowledge a claim but 15 business days to decide it, while California uses calendar days.', 'myautotriage' ),
 				),
 			),
 			'next' => array(
@@ -316,7 +316,7 @@ function mat_get_tool_extras() {
 					. '<ul>'
 					. '<li>' . __( 'Negotiation adjustments: $800 in question.', 'myautotriage' ) . '</li>'
 					. '<li>' . __( 'Condition deduction with no itemization: $650 in question.', 'myautotriage' ) . '</li>'
-					. '<li>' . __( 'Sales tax at 7% on $15,750: $1,102.50 missing.', 'myautotriage' ) . '</li>'
+					. '<li>' . __( 'Sales tax at 7% on $15,750: $1,102.50 missing, if your state requires tax on this kind of claim.', 'myautotriage' ) . '</li>'
 					. '<li>' . __( 'Title and registration fees: missing, amount depends on your state.', 'myautotriage' ) . '</li>'
 					. '</ul>'
 					. '<p>' . __( 'Up to $2,552.50 is in question, so the opening counter-offer is $17,802.50 plus fees. The letter asks for a value of $17,200 plus tax and fees, and lists each point.', 'myautotriage' ) . '</p>',
@@ -333,7 +333,7 @@ function mat_get_tool_extras() {
 		),
 
 		'insurance-late-payment-interest-calculator' => array(
-			'short' => __( 'Many states make insurers pay interest when they pay a claim after the legal deadline. Texas adds 18% a year plus reasonable attorney\'s fees (Tex. Ins. Code § 542.060) and Michigan 12% a year; elsewhere the rate depends on the state\'s statute. Interest runs from the date payment was due to the date it was paid.', 'myautotriage' ),
+			'short' => __( 'Many states make insurers pay interest when they owe a claim and pay it after the legal deadline. For claims with your own insurer, Texas adds 18% a year plus reasonable attorney\'s fees (Tex. Ins. Code § 542.060) and Michigan 12% a year; elsewhere the rate depends on the state\'s statute. Interest runs from the date payment was due to the date it was paid.', 'myautotriage' ),
 			'example' => array(
 				'title' => __( 'Worked example', 'myautotriage' ),
 				'html'  => '<p>' . __( 'Your Texas insurer agreed to pay $8,500 and the payment was due on March 1, 2026, but it arrived on May 15, 2026: 75 days late.', 'myautotriage' ) . '</p>'
@@ -503,6 +503,7 @@ function mat_claim_deadline_table() {
 
 	echo '<section class="mat-page__content">';
 	echo '<h2>' . esc_html__( 'Claim deadlines by state', 'myautotriage' ) . '</h2>';
+	echo '<p>' . esc_html__( 'These deadlines are written for claims with your own insurer. In Texas, Missouri and Colorado we have confirmed they do not cover a claim against the other driver\'s insurer; elsewhere, check before relying on them for one.', 'myautotriage' ) . '</p>';
 	echo '<div class="mat-table-wrap"><table class="mat-table">';
 	echo '<thead><tr><th scope="col">' . esc_html__( 'State', 'myautotriage' ) . '</th><th scope="col">' . esc_html__( 'Acknowledge your claim', 'myautotriage' ) . '</th><th scope="col">' . esc_html__( 'Accept or deny', 'myautotriage' ) . '</th><th scope="col">' . esc_html__( 'Pay after settlement', 'myautotriage' ) . '</th></tr></thead><tbody>';
 	$hub_exists = (bool) get_page_by_path( MAT_STATE_HUB_SLUG );

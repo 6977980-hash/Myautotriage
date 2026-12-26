@@ -15,7 +15,7 @@ wp_enqueue_script( 'mat-li', MAT_URI . '/assets/js/calculators/late-interest.js'
 	<div class="mat-container mat-narrow">
 		<div class="mat-tool__intro">
 			<h1><?php the_title(); ?></h1>
-			<p><?php esc_html_e( 'Insurer paid your claim late? Estimate the interest some state laws add to a late claim payment, and the total to ask for.', 'myautotriage' ); ?></p>
+			<p><?php esc_html_e( 'Insurer paid your claim late? Estimate the interest some state laws add to a late claim payment, and check whether your claim can qualify.', 'myautotriage' ); ?></p>
 		</div>
 		<?php mat_tool_short_answer( 'insurance-late-payment-interest-calculator' ); ?>
 
@@ -29,6 +29,14 @@ wp_enqueue_script( 'mat-li', MAT_URI . '/assets/js/calculators/late-interest.js'
 					<option value="other" selected><?php esc_html_e( 'Another state: I\'ll enter the rate', 'myautotriage' ); ?></option>
 				</select>
 				<span class="mat-field__hint"><?php esc_html_e( 'Many states charge interest or penalties on late claim payments at different rates. Your state insurance department or the statute named on our state page will say which.', 'myautotriage' ); ?></span>
+			</div>
+			<div class="mat-field">
+				<label for="mat-li-party"><?php esc_html_e( 'Whose insurer paid late?', 'myautotriage' ); ?></label>
+				<select id="mat-li-party">
+					<option value=""><?php esc_html_e( 'Choose one', 'myautotriage' ); ?></option>
+					<option value="own"><?php esc_html_e( 'My own insurer', 'myautotriage' ); ?></option>
+					<option value="other"><?php esc_html_e( 'The other driver\'s insurer', 'myautotriage' ); ?></option>
+				</select>
 			</div>
 			<div class="mat-field-row">
 				<div class="mat-field">
@@ -65,7 +73,7 @@ wp_enqueue_script( 'mat-li', MAT_URI . '/assets/js/calculators/late-interest.js'
 			<?php the_content(); ?>
 			<h2><?php esc_html_e( 'The two rules built in', 'myautotriage' ); ?></h2>
 			<ul>
-				<li><?php esc_html_e( 'Texas: an insurer that misses a prompt-payment deadline owes the claim plus interest at 18% a year as damages, and reasonable attorney\'s fees (Tex. Ins. Code § 542.060). This applies to claims by the policyholder or a beneficiary under the policy. Weather-related property claims under Chapter 542A use a lower rate.', 'myautotriage' ); ?></li>
+				<li><?php esc_html_e( 'Texas: an insurer that owes a claim and misses a prompt-payment deadline can owe interest at 18% a year as damages, and reasonable attorney\'s fees (Tex. Ins. Code § 542.060). This applies only to claims with your own insurer, by the policyholder or a beneficiary, and only when the insurer owes the claim. It does not cover a claim against the other driver\'s insurer.', 'myautotriage' ); ?></li>
 				<li><?php esc_html_e( 'Michigan: benefits not paid on time bear simple interest at 12% a year from 60 days after the insurer received satisfactory proof of loss (MCL § 500.2006). A third-party claimant gets it only when liability is not reasonably in dispute and a court finds the refusal was in bad faith.', 'myautotriage' ); ?></li>
 			</ul>
 			<h2><?php esc_html_e( 'How to ask for it', 'myautotriage' ); ?></h2>

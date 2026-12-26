@@ -1,0 +1,302 @@
+'use strict';
+const { test, before, after } = require( 'node:test' );
+const assert = require( 'node:assert' );
+const { chromium } = require( 'playwright' );
+
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:8099';
+let browser;
+before( async () => {
+	browser = await chromium.launch();
+} );
+after( () => browser.close() );
+
+/** A fresh page that records every request; analytics never leaves here. */
+async function open( url ) {
+	const context = await browser.newContext( { permissions: [ 'clipboard-read', 'clipboard-write' ] } );
+	const page = await context.newPage();
+	page.sent = [];
+	page.problems = [];
+	page.on( 'pageerror', ( e ) => page.problems.push( e.message ) );
+	page.on( 'request', ( r ) => page.sent.push( [ r.url(), r.headers().referer || '', r.postData() || '' ].join( ' ' ) ) );
+	await context.route( /google|doubleclick/, ( r ) => r.abort() );
+	await page.goto( BASE + url );
+	return page;
+}
+
+/** Fill a tool's fields by id, submit, and return the result text. */
+async function run( page, prefix, values ) {
+	for ( const [ key, value ] of Object.entries( values ) ) {
+		await page.evaluate( ( [ id, v ] ) => {
+			const el = document.getElementById( id );
+			if ( ! el ) {
+				throw new Error( 'No field ' + id );
+			}
+			for ( let d = el.closest( 'details' ); d; d = d.parentElement.closest( 'details' ) ) {
+				d.open = true;
+			}
+		}, [ `mat-${ prefix }-${ key }`, value ] );
+		const el = page.locator( `#mat-${ prefix }-${ key }` );
+		if ( await el.evaluate( ( n ) => n.tagName === 'SELECT' ) ) {
+			await el.locator( `option[value="${ value }"]` ).waitFor( { state: 'attached' } );
+			await el.selectOption( value );
+		} else {
+			await el.fill( String( value ) );
+		}
+	}
+	await page.click( `#mat-${ prefix }-form button[type=submit]` );
+	const box = page.locator( `#mat-${ prefix }-result` );
+	await box.waitFor();
+	assert.deepEqual( page.problems, [] );
+	return ( await box.innerText() ).replace( /\s+/g, ' ' );
+}
+
+async function tool( url, prefix, values ) {
+	const page = await open( url );
+	const text = await run( page, prefix, values );
+	await page.context().close();
+	return text;
+}
+
+// ---- Privacy -------------------------------------------------------------
+
+const GAP = '/gap-insurance-shortfall-calculator/';
+const NUMBERS = /21573|17091|15017/;
+const layer = ( page ) => page.evaluate( () => JSON.stringify( ( window.dataLayer || [] ).map( ( a ) => Array.from( a ) ) ) );
+
+for ( const [ name, mark ] of [ [ 'new', '#' ], [ 'old', '?' ] ] ) {
+	test( `a shared link (${ name } style) works and tells analytics nothing`, async () => {
+		const page = await open( `${ GAP }${ mark }gap-payoff=21573&gap-acv=17091&gap-deductible=1013&gap-has-gap=yes&calc=1` );
+		await page.locator( '#mat-gap-result' ).waitFor();
+		assert.match( await page.locator( '#mat-gap-result' ).innerText(), /\$5,495 shortfall/ );
+		assert.equal( page.url(), BASE + GAP );
+		assert.match( await layer( page ), /page_location/ );
+		assert.doesNotMatch( await layer( page ), NUMBERS );
+		const leaks = page.sent.filter( ( s ) => NUMBERS.test( s ) );
+		// The browser itself has to request an old link; nothing after that may repeat it.
+		assert.ok( leaks.every( ( s ) => mark === '?' && s.startsWith( BASE ) ), leaks.join( '\n' ) );
+		page.sent = [];
+		await page.goto( BASE + '/tools/', { referer: undefined } );
+		assert.doesNotMatch( ( await layer( page ) ) + page.sent.join(), NUMBERS );
+		await page.context().close();
+	} );
+}
+
+test( 'other query arguments and page anchors survive', async () => {
+	const page = await open( `${ GAP }?utm_source=x&gap-acv=17091#faq` );
+	assert.equal( page.url(), `${ BASE }${ GAP }?utm_source=x#faq` );
+	assert.equal( await page.inputValue( '#mat-gap-acv' ), '17091' );
+	await page.context().close();
+} );
+
+test( 'a link pasted over the open page is cleaned too', async () => {
+	const page = await open( GAP );
+	await page.evaluate( () => {
+		window.location.hash = 'gap-payoff=21573&gap-acv=17091&gap-has-gap=no&calc=1';
+	} );
+	await page.locator( '#mat-gap-result' ).waitFor();
+	assert.equal( page.url(), BASE + GAP );
+	await page.context().close();
+} );
+
+test( 'the total loss handoff to GAP keeps the value in the browser', async () => {
+	const page = await open( '/total-loss-threshold-calculator/' );
+	await run( page, 'tlt', { state: 'TX', acv: 15017, repair: 15018 } );
+	page.sent = [];
+	await page.click( '#mat-tlt-result a[href*="gap-insurance"]' );
+	await page.waitForURL( BASE + GAP );
+	await page.waitForFunction( () => document.getElementById( 'mat-gap-acv' ).value === '15017' );
+	assert.doesNotMatch( page.sent.join() + await layer( page ), NUMBERS );
+	await page.context().close();
+} );
+
+test( 'the copied link puts the numbers after #, and says so', async () => {
+	const page = await open( GAP );
+	const text = await run( page, 'gap', { payoff: 21573, acv: 17091, deductible: 1013 } );
+	assert.match( text, /link contains the numbers you entered/ );
+	await page.click( 'text=Copy link to this result' );
+	const link = await page.evaluate( () => navigator.clipboard.readText() );
+	assert.ok( link.startsWith( `${ BASE }${ GAP }#` ), link );
+	assert.match( link, /gap-payoff=21573/ );
+	await page.context().close();
+} );
+
+test( 'shared links run even when the state data loads late', async () => {
+	for ( const [ url, id, want ] of [ [ '/comparative-fault-calculator/#cf-state=MI&cf-mi-vehicle=10000&cf-fault=49&calc=1', 'cf', /\$1,530/ ], [ '/car-accident-lawsuit-deadline-calculator/#sol-state=LA&sol-date=2024-06-15&calc=1', 'sol', /June 15, 2025/ ] ] ) {
+		const page = await open( '/tools/' );
+		await page.context().route( /state-claim-facts/, ( r ) => setTimeout( () => r.continue(), 1000 ) );
+		await page.goto( BASE + url );
+		await page.locator( `#mat-${ id }-result` ).waitFor();
+		assert.match( await page.locator( `#mat-${ id }-result` ).innerText(), want );
+		await page.context().close();
+	}
+} );
+
+test( 'old "cosmetic" diminished value links still work', async () => {
+	const page = await open( '/diminished-value-calculator/?dv-value=24000&dv-mileage=30000&dv-damage=cosmetic&calc=1' );
+	await page.locator( '#mat-dv-result' ).waitFor();
+	assert.equal( await page.inputValue( '#mat-dv-damage' ), 'none' );
+	assert.match( await page.locator( '#mat-dv-result' ).innerText(), /\$0/ );
+	await page.context().close();
+} );
+
+// ---- Payouts ---------------------------------------------------------------
+
+const CF = '/comparative-fault-calculator/';
+const headline = ( text ) => /(\$[\d,]+(?: (?:to|or) \$[\d,]+)?)/.exec( text )[1];
+const mi = { state: 'MI', 'mi-vehicle': 0, 'mi-economic': 0, 'mi-pain': 0, 'mi-threshold': 'yes' };
+
+for ( const [ fault, vehicle, pain, economic ] of [ [ 49, '$1,530', '$5,100', '$5,100' ], [ 50, '$1,500', '$5,000', '$5,000' ], [ 51, '$0', '$0', '$4,900' ], [ 60, '$0', '$0', '$4,000' ] ] ) {
+	test( `Michigan at ${ fault }% fault`, async () => {
+		assert.equal( headline( await tool( CF, 'cf', { ...mi, 'mi-vehicle': 10000, fault } ) ).slice( 0 ), vehicle );
+		assert.equal( headline( await tool( CF, 'cf', { ...mi, 'mi-pain': 10000, fault } ) ), pain );
+		assert.equal( headline( await tool( CF, 'cf', { ...mi, 'mi-economic': 10000, fault } ) ), economic );
+	} );
+}
+
+test( 'Michigan: uninsured, unsure about the threshold, mixed', async () => {
+	assert.equal( headline( await tool( CF, 'cf', { ...mi, 'mi-vehicle': 10000, 'mi-pain': 5000, 'mi-insured': 'no', fault: 0 } ) ), '$0' );
+	assert.equal( headline( await tool( CF, 'cf', { ...mi, 'mi-vehicle': 4000, 'mi-economic': 2000, 'mi-pain': 10000, 'mi-threshold': 'unsure', fault: 20 } ) ), '$4,000 to $12,000' );
+} );
+
+for ( const fault of [ 1, 49, 60, 90 ] ) {
+	test( `South Dakota at ${ fault }% shows no amount`, async () => {
+		const text = await tool( CF, 'cf', { state: 'SD', damages: 10000, fault } );
+		assert.match( text, /No set amount/ );
+		assert.doesNotMatch( text, /\$/ );
+	} );
+}
+
+test( 'other fault rules, with their dates', async () => {
+	const at = ( state, fault, date = '' ) => tool( CF, 'cf', { state, damages: 10000, fault, date } ).then( headline );
+	assert.equal( await at( 'LA', 51, '2025-12-31' ), '$4,900' );
+	assert.equal( await at( 'LA', 51, '2026-01-01' ), '$0' );
+	assert.equal( await at( 'NY', 60 ), '$4,000 or $0' );
+	assert.equal( await at( 'NY', 50 ), '$5,000' );
+	assert.equal( await at( 'FL', 60, '2022-05-01' ), '$4,000 or $0' );
+	assert.equal( await at( 'FL', 60, '2025-05-01' ), '$0' );
+	assert.equal( await at( 'TX', 50 ), '$5,000' );
+	assert.equal( await at( 'TX', 51 ), '$0' );
+	assert.equal( await at( 'CO', 50 ), '$0' );
+	assert.equal( await at( 'CA', 60 ), '$4,000' );
+	assert.equal( await at( 'VA', 1 ), '$0' );
+} );
+
+test( 'GAP subtracts the deductible once, however the settlement is entered', async () => {
+	for ( const v of [ { acv: 17000, basis: 'before' }, { acv: 16000, basis: 'after' } ] ) {
+		const text = await tool( GAP, 'gap', { payoff: 21500, deductible: 1000, 'has-gap': 'yes', dedcap: 0, ...v } );
+		assert.match( text, /\$5,500 shortfall/ );
+		assert.match( text, /GAP should pay −\$4,500/ );
+		assert.match( text, /Left for you to pay \$1,000/ );
+	}
+} );
+
+// ---- Deadlines -------------------------------------------------------------
+
+test( 'deadline lookup asks whose insurer and dates only own claims', async () => {
+	const at = ( party, state = 'TX' ) => tool( '/claim-payment-deadline-by-state/', 'cd', { state, party, notice: '2026-12-01', proof: '2026-12-10' } );
+	assert.match( await at( 'own' ), /December 16, 2026.*January 4, 2027.*February 8, 2027/ );
+	assert.doesNotMatch( await at( 'other' ), /Due by/ );
+	assert.match( await at( 'other' ), /don't set a date for the other driver's insurer/ );
+	assert.doesNotMatch( await at( 'unsure' ), /Due by/ );
+	assert.match( await at( 'other', 'OH' ), /haven't confirmed/ );
+	assert.match( await at( 'own', 'WY' ), /can't calculate an exact date/ );
+} );
+
+test( 'the claim diary gives the same dates as the lookup', async () => {
+	const page = await open( '/claim-diary/' );
+	await page.selectOption( '#mat-diary-state', 'TX' );
+	await page.selectOption( '#mat-diary-party', 'own' );
+	await page.fill( '#mat-diary-reported', '2026-12-01' );
+	await page.fill( '#mat-diary-pol', '2026-12-10' );
+	const alerts = page.locator( '#mat-diary-alerts-list' );
+	await alerts.locator( 'text=Jan 4, 2027' ).waitFor();
+	assert.match( await alerts.innerText(), /Dec 16, 2026/ );
+	await page.selectOption( '#mat-diary-party', 'other' );
+	await alerts.locator( 'text=No claim deadline to show' ).waitFor();
+	assert.doesNotMatch( await alerts.innerText(), /202\d/ );
+	assert.deepEqual( page.problems, [] );
+	await page.context().close();
+} );
+
+test( 'triage limits the claim deadlines to own-insurer claims', async () => {
+	for ( const url of [ '/claim-triage/', '/' ] ) {
+		const page = await open( url );
+		const options = await page.locator( '#mat-triage-situation option' ).evaluateAll( ( o ) => o.map( ( x ) => x.value ).filter( Boolean ) );
+		await page.selectOption( '#mat-triage-state', 'TX' );
+		await page.selectOption( '#mat-triage-situation', options[0] );
+		await page.click( '#mat-triage-form button[type=submit]' );
+		await page.locator( '#mat-triage-result' ).waitFor();
+		const seen = {}; // the answer follows every later change
+		for ( const party of [ 'own', 'other', 'unsure' ] ) {
+			await page.selectOption( '#mat-triage-party', party );
+			seen[ party ] = '';
+			for ( const o of options ) {
+				await page.selectOption( '#mat-triage-situation', o );
+				seen[ party ] += await page.locator( '#mat-triage-result' ).innerText();
+			}
+		}
+		assert.match( seen.own, /Your insurer must acknowledge/ );
+		assert.doesNotMatch( seen.other, /insurer must acknowledge/i );
+		assert.match( seen.other, /set no date for the other driver's insurer/ );
+		assert.match( seen.unsure, /If you claim from your own insurer/ );
+		await page.context().close();
+	}
+} );
+
+test( 'late interest is possible, not owed, and Texas is own-insurer only', async () => {
+	const at = ( rule, party ) => tool( '/insurance-late-payment-interest-calculator/', 'li', { rule, party, amount: 10000, due: '2026-06-01', paid: '2026-09-01' } );
+	assert.match( await at( 'TX', 'own' ), /\$453\.70 possible interest/ );
+	assert.match( await at( 'TX', 'other' ), /No interest under this law/ );
+	assert.match( await at( 'MI', 'own' ), /\$302\.47 possible interest/ );
+	assert.doesNotMatch( await at( 'TX', '' ), /542A/ );
+} );
+
+test( 'lawsuit deadline uses the rule for the accident date', async () => {
+	const at = ( state, date ) => tool( '/car-accident-lawsuit-deadline-calculator/', 'sol', { state, date } );
+	assert.match( await at( 'LA', '2024-06-15' ), /June 15, 2025/ );
+	assert.match( await at( 'LA', '2024-07-02' ), /July 2, 2026/ );
+	assert.match( await at( 'FL', '2023-03-01' ), /March 1, 2027/ );
+	assert.match( await at( 'FL', '2024-03-01' ), /March 1, 2026/ );
+} );
+
+// ---- Total loss --------------------------------------------------------------
+
+test( 'Texas total loss line is "more than", apart from the insurer\'s decision', async () => {
+	const at = ( repair, extra = {} ) => tool( '/total-loss-threshold-calculator/', 'tlt', { state: 'TX', acv: 15000, repair, ...extra } );
+	assert.match( await at( 14999 ), /^The insurer may total it/ );
+	assert.match( await at( 15000 ), /^The insurer may total it.*go over \$15,000/ );
+	assert.match( await at( 15001 ), /^Over the Texas salvage title line/ );
+	assert.match( await at( 3000, { salvage: 13000 } ), /^The insurer may total it/ );
+	assert.match( await at( 5000 ), /^Likely repairable/ );
+} );
+
+test( 'total loss boundaries in other states', async () => {
+	const at = ( state, repair, salvage = 0 ) => tool( '/total-loss-threshold-calculator/', 'tlt', { state, acv: 10000, repair, salvage } );
+	assert.match( await at( 'KY', 7500 ), /^Likely repairable/ );
+	assert.match( await at( 'KY', 7501 ), /^Likely a total loss/ );
+	assert.match( await at( 'AL', 7500 ), /^Likely a total loss/ );
+	assert.match( await at( 'AR', 7000 ), /^Likely a total loss/ );
+	assert.match( await at( 'AL', 7499 ), /^Likely repairable/ );
+	assert.match( await at( 'PA', 8000, 2000 ), /^The insurer may total it/ );
+	assert.match( await at( 'CT', 8000, 2000 ), /^Likely a total loss/ );
+} );
+
+test( 'valuation checker counts tax only where the state requires it', async () => {
+	const at = ( state, party ) => tool( '/total-loss-valuation-checker/', 'tlv', { base: 15000, taxrate: 8.25, state, party } );
+	assert.doesNotMatch( await at( 'TX', 'own' ), /in question|35 / );
+	assert.doesNotMatch( await at( 'TX', 'other' ), /in question/ );
+	assert.match( await at( 'CA', 'own' ), /\$1,238 in question.*35 calendar days/ );
+	assert.doesNotMatch( await at( 'CA', 'other' ), /35 calendar days/ );
+	assert.match( await at( 'GA', 'own' ), /\$1,238 in question/ );
+	assert.doesNotMatch( await at( 'GA', 'other' ), /in question/ );
+	assert.doesNotMatch( await at( '', '' ), /in question/ );
+} );
+
+test( 'Texas page says whose claims the deadlines cover', async () => {
+	const page = await open( '/car-insurance-claim-laws/texas/' );
+	const text = await page.locator( 'main, body' ).first().innerText();
+	assert.match( text, /do not set a date for a claim against the other driver's insurer/ );
+	assert.match( text, /more than \$15,000/ );
+	assert.doesNotMatch( text, /\$15,000 or more/ );
+	await page.context().close();
+} );

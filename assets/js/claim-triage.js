@@ -38,10 +38,19 @@
 		var rows = [];
 		show.forEach( function ( key ) {
 			if ( key === 'claim' && s.claim ) {
-				rows.push( '<li>Insurer must acknowledge your claim ' + esc( s.claim.acknowledge ) + ', accept or deny it ' + esc( s.claim.decide ) + ', and pay ' + esc( s.claim.pay ) + '.' + ( party === 'other' ? ' These rules are mostly written for claims on your own policy; many states apply some of them to claims against the other driver\'s insurer too.' : '' ) + '</li>' );
+				var rule = 'acknowledge your claim ' + esc( s.claim.acknowledge ) + ', accept or deny it ' + esc( s.claim.decide ) + ', and pay ' + esc( s.claim.pay ) + '.';
+				if ( party === 'own' ) {
+					rows.push( '<li>Your insurer must ' + rule + '</li>' );
+				} else if ( party === 'other' ) {
+					rows.push( '<li>' + ( s.claim.party === 'first'
+						? esc( s.name ) + '\'s claim deadlines protect people claiming on their own policy, so they set no date for the other driver\'s insurer. Ask the adjuster for a decision date in writing.'
+						: 'We haven\'t confirmed that ' + esc( s.name ) + '\'s claim deadlines cover claims against the other driver\'s insurer. Ask the adjuster for a decision date in writing.' ) + '</li>' );
+				} else {
+					rows.push( '<li>If you claim from your own insurer, it must ' + rule + ' These deadlines may not cover a claim against the other driver\'s insurer.</li>' );
+				}
 			}
 			if ( key === 'totalloss' && s.totalloss ) {
-				rows.push( '<li>Your car is a total loss when: ' + esc( s.totalloss.charAt( 0 ).toLowerCase() + s.totalloss.slice( 1 ) ) + '.</li>' );
+				rows.push( '<li>State total loss or salvage title rule: ' + esc( s.totalloss.charAt( 0 ).toLowerCase() + s.totalloss.slice( 1 ) ) + '. The insurer can also total a car when repairs don\'t make economic sense.</li>' );
 			}
 			if ( key === 'fault' && s.fault ) {
 				rows.push( '<li>' + esc( s.fault ) + '</li>' );

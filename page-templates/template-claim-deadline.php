@@ -6,7 +6,7 @@
  */
 
 get_header();
-wp_enqueue_script( 'mat-cd', MAT_URI . '/assets/js/calculators/claim-deadline.js', array( 'mat-tools' ), MAT_VERSION, true );
+wp_enqueue_script( 'mat-cd', MAT_URI . '/assets/js/calculators/claim-deadline.js', array( 'mat-tools', 'mat-dates' ), MAT_VERSION, true );
 ?>
 <div class="mat-tool">
 	<div class="mat-container mat-narrow">
@@ -24,9 +24,19 @@ wp_enqueue_script( 'mat-cd', MAT_URI . '/assets/js/calculators/claim-deadline.js
 					<option value=""><?php esc_html_e( 'Loading states…', 'myautotriage' ); ?></option>
 				</select>
 			</div>
+			<div class="mat-field">
+				<label for="mat-cd-party"><?php esc_html_e( 'Whose insurer are you claiming from?', 'myautotriage' ); ?></label>
+				<select id="mat-cd-party">
+					<option value=""><?php esc_html_e( 'Choose one to see dates', 'myautotriage' ); ?></option>
+					<option value="own"><?php esc_html_e( 'My own insurer', 'myautotriage' ); ?></option>
+					<option value="other"><?php esc_html_e( 'The other driver\'s insurer', 'myautotriage' ); ?></option>
+					<option value="unsure"><?php esc_html_e( 'Not sure', 'myautotriage' ); ?></option>
+				</select>
+				<span class="mat-field__hint"><?php esc_html_e( 'Many claim deadlines protect only people claiming on their own policy.', 'myautotriage' ); ?></span>
+			</div>
 			<details class="mat-more-fields">
 				<summary><?php esc_html_e( 'Work out the actual due dates (optional)', 'myautotriage' ); ?></summary>
-				<p class="mat-field__hint"><?php esc_html_e( 'Enter the dates you know and we\'ll count the days for each deadline. Business and working days skip weekends but not holidays.', 'myautotriage' ); ?></p>
+				<p class="mat-field__hint"><?php esc_html_e( 'Enter the dates you know and we\'ll count the days for each deadline. Business and working days skip weekends and public holidays: Texas\'s own legal holidays in Texas, federal holidays elsewhere. Your state may recognize others, which can move a date by a day or so.', 'myautotriage' ); ?></p>
 				<div class="mat-field-row">
 					<div class="mat-field">
 						<label for="mat-cd-notice"><?php esc_html_e( 'Date you reported the claim', 'myautotriage' ); ?></label>
@@ -38,9 +48,16 @@ wp_enqueue_script( 'mat-cd', MAT_URI . '/assets/js/calculators/claim-deadline.js
 						<span class="mat-field__hint"><?php esc_html_e( 'The estimate, photos and forms the adjuster asked for. Keep the email or mail receipt.', 'myautotriage' ); ?></span>
 					</div>
 				</div>
-				<div class="mat-field">
-					<label for="mat-cd-agreed"><?php esc_html_e( 'Date you agreed the settlement amount', 'myautotriage' ); ?></label>
-					<input type="date" id="mat-cd-agreed">
+				<div class="mat-field-row">
+					<div class="mat-field">
+						<label for="mat-cd-accepted"><?php esc_html_e( 'Date the insurer said it will pay', 'myautotriage' ); ?></label>
+						<input type="date" id="mat-cd-accepted">
+						<span class="mat-field__hint"><?php esc_html_e( 'The letter or email accepting the claim or liability.', 'myautotriage' ); ?></span>
+					</div>
+					<div class="mat-field">
+						<label for="mat-cd-agreed"><?php esc_html_e( 'Date you agreed the settlement amount', 'myautotriage' ); ?></label>
+						<input type="date" id="mat-cd-agreed">
+					</div>
 				</div>
 			</details>
 			<div class="mat-tool-actions">

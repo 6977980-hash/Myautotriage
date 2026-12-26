@@ -24,9 +24,17 @@ wp_enqueue_script( 'mat-gap', MAT_URI . '/assets/js/calculators/gap-shortfall.js
 					<input type="number" id="mat-gap-payoff" min="1" step="1" placeholder="e.g. 21000" required>
 				</div>
 				<div class="mat-field">
-					<label for="mat-gap-acv"><?php esc_html_e( "Insurer's actual cash value settlement (USD)", 'myautotriage' ); ?></label>
+					<label for="mat-gap-acv"><?php esc_html_e( "Insurer's settlement amount for the car (USD)", 'myautotriage' ); ?></label>
 					<input type="number" id="mat-gap-acv" min="0" step="1" placeholder="e.g. 16500" required>
 				</div>
+			</div>
+			<div class="mat-field">
+				<label for="mat-gap-basis"><?php esc_html_e( 'Is that settlement amount before or after your deductible?', 'myautotriage' ); ?></label>
+				<select id="mat-gap-basis">
+					<option value="before"><?php esc_html_e( 'Before: it is the car\'s value, and the deductible still comes off', 'myautotriage' ); ?></option>
+					<option value="after"><?php esc_html_e( 'After: it is the payment, with the deductible already taken off', 'myautotriage' ); ?></option>
+				</select>
+				<span class="mat-field__hint"><?php esc_html_e( 'The settlement letter shows both. Enter your deductible below either way.', 'myautotriage' ); ?></span>
 			</div>
 			<div class="mat-field-row">
 				<div class="mat-field">

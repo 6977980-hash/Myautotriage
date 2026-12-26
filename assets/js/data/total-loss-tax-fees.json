@@ -41,6 +41,7 @@
    "fees": "yes",
    "third_party": "yes",
    "note": "Cash settlement on the cost of a comparable car including all applicable taxes and fees; third-party total losses are evaluated the same way. Part of the vehicle license fee is refundable from the DMV.",
+   "reopen": "In California, if you tell your insurer within 35 calendar days of getting the payment that you can't buy a comparable car for that amount, it has to reopen the claim (Cal. Code Regs. tit. 10, § 2695.8(c)).",
    "citation": "Cal. Code Regs. tit. 10, § 2695.8(b)"
   },
   "CO": {

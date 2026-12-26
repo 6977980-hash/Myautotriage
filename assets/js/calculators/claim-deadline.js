@@ -2,8 +2,8 @@
  * Claim Payment Deadline Lookup.
  *
  * With the optional dates it also turns "15 business days after proof of
- * loss" into a calendar date, picking the start date from what the rule
- * counts from (the claim report, proof of loss, or the agreed settlement).
+ * loss" into a calendar date. The counting, and whether a date can be given
+ * at all, is in assets/js/claim-dates.js.
  */
 (function () {
 	'use strict';
@@ -17,6 +17,7 @@
 	var claimData = null;
 	var hubUrl = form.getAttribute( 'data-hub-url' );
 	var appealUrl = form.getAttribute( 'data-appeal-url' );
+	var dates = MAT.dates;
 
 	fetch( dataUrl ).then( function ( r ) { return r.json(); } ).then( function ( json ) {
 		claimData = json;
@@ -35,118 +36,20 @@
 		MAT.showError( resultBox, 'Could not load state data. Please refresh the page.' );
 	} );
 
-	function parseDate( value ) {
-		var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec( value || '' );
-		return m ? new Date( Date.UTC( +m[1], +m[2] - 1, +m[3] ) ) : null;
+	function formatDate( t ) {
+		return new Date( t ).toLocaleDateString( 'en-US', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' } );
 	}
 
-	/**
-	 * US federal holidays for a year as "YYYY-MM-DD", on the day they are
-	 * observed: a Saturday holiday moves to Friday, a Sunday one to Monday.
-	 */
-	var holidayCache = {};
-	function federalHolidays( year ) {
-		if ( holidayCache[ year ] ) {
-			return holidayCache[ year ];
-		}
-		var key = function ( d ) {
-			return d.toISOString().slice( 0, 10 );
-		};
-		var fixed = function ( month, day ) {
-			var d = new Date( Date.UTC( year, month, day ) );
-			var dow = d.getUTCDay();
-			if ( dow === 6 ) {
-				d.setUTCDate( day - 1 );
-			} else if ( dow === 0 ) {
-				d.setUTCDate( day + 1 );
-			}
-			return key( d );
-		};
-		// nth weekday (0 = Sunday) of a month; n = -1 for the last one.
-		var nth = function ( month, weekday, n ) {
-			var d;
-			if ( n > 0 ) {
-				d = new Date( Date.UTC( year, month, 1 ) );
-				d.setUTCDate( 1 + ( weekday - d.getUTCDay() + 7 ) % 7 + ( n - 1 ) * 7 );
-			} else {
-				d = new Date( Date.UTC( year, month + 1, 0 ) );
-				d.setUTCDate( d.getUTCDate() - ( d.getUTCDay() - weekday + 7 ) % 7 );
-			}
-			return key( d );
-		};
-		var list = [
-			fixed( 0, 1 ), // New Year's Day
-			nth( 0, 1, 3 ), // Martin Luther King Jr. Day
-			nth( 1, 1, 3 ), // Presidents' Day
-			nth( 4, 1, -1 ), // Memorial Day
-			fixed( 5, 19 ), // Juneteenth
-			fixed( 6, 4 ), // Independence Day
-			nth( 8, 1, 1 ), // Labor Day
-			nth( 9, 1, 2 ), // Columbus Day
-			fixed( 10, 11 ), // Veterans Day
-			nth( 10, 4, 4 ), // Thanksgiving
-			fixed( 11, 25 ), // Christmas
-		];
-		// New Year's Day on a Saturday is observed on December 31 before.
-		var nextNewYear = new Date( Date.UTC( year + 1, 0, 1 ) );
-		if ( nextNewYear.getUTCDay() === 6 ) {
-			list.push( year + '-12-31' );
-		}
-		holidayCache[ year ] = list;
-		return list;
+	function small( html ) {
+		return '<br><span style="font-size:.9rem;">' + html + '</span>';
 	}
 
-	function addDays( date, n, businessOnly ) {
-		var d = new Date( date.getTime() );
-		while ( n > 0 ) {
-			d.setUTCDate( d.getUTCDate() + 1 );
-			var dow = d.getUTCDay();
-			if ( ! businessOnly || ( dow !== 0 && dow !== 6 && federalHolidays( d.getUTCFullYear() ).indexOf( d.toISOString().slice( 0, 10 ) ) === -1 ) ) {
-				n--;
-			}
-		}
-		return d;
-	}
-
-	function formatDate( d ) {
-		return d.toLocaleDateString( 'en-US', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' } );
-	}
-
-	/**
-	 * Which of the entered dates a rule counts from, or null.
-	 */
-	function startFor( field, text, dates ) {
-		var t = text.toLowerCase();
-		if ( /proof/.test( t ) ) {
-			return dates.proof ? { date: dates.proof, from: 'proof of loss' } : null;
-		}
-		if ( /settlement|agree|accept|approved|liability|will pay|ready for payment/.test( t ) ) {
-			return dates.agreed ? { date: dates.agreed, from: 'the agreed settlement' } : null;
-		}
-		if ( /notice|claim is received|claim forms|complete claim|claim and bills/.test( t ) || ( field === 'acknowledge' && ! /after/.test( t ) ) ) {
-			return dates.notice ? { date: dates.notice, from: 'your claim report' } : null;
-		}
-		return null;
-	}
-
-	function dueDate( field, text, dates ) {
-		var m = /^(\d+) (calendar |business |working )?days/.exec( text );
-		if ( ! m ) {
+	function dueHtml( r ) {
+		if ( ! r.due ) {
 			return '';
 		}
-		var start = startFor( field, text, dates );
-		if ( ! start ) {
-			return '';
-		}
-		var business = m[2] === 'business ' || m[2] === 'working ';
-		var due = addDays( start.date, parseInt( m[1], 10 ), business );
-		var late = due < today() ? ' <strong>(passed)</strong>' : '';
-		return '<br><span style="font-size:.9rem;">Due by <strong>' + formatDate( due ) + '</strong>' + late + ', counted from ' + start.from + ( business ? ', not counting weekends or federal holidays' : '' ) + '.</span>';
-	}
-
-	function today() {
-		var n = new Date();
-		return new Date( Date.UTC( n.getFullYear(), n.getMonth(), n.getDate() ) );
+		var late = r.due < dates.today() ? ' <strong>(passed)</strong>' : '';
+		return small( 'Due by <strong>' + formatDate( r.due ) + '</strong>' + late + ', counted from ' + r.from + ( r.business ? ', not counting weekends or ' + r.holidays : '' ) + '.' + ( r.note ? ' ' + MAT.escape( r.note ) : '' ) );
 	}
 
 	form.addEventListener( 'submit', function ( e ) {
@@ -161,29 +64,47 @@
 			return;
 		}
 		var state = claimData.states[ code ];
+		var party = document.getElementById( 'mat-cd-party' ).value;
 		var html = '';
-		var dates = {
-			notice: parseDate( document.getElementById( 'mat-cd-notice' ).value ),
-			proof: parseDate( document.getElementById( 'mat-cd-proof' ).value ),
-			agreed: parseDate( document.getElementById( 'mat-cd-agreed' ).value ),
+		var given = {
+			notice: dates.parse( document.getElementById( 'mat-cd-notice' ).value ),
+			proof: dates.parse( document.getElementById( 'mat-cd-proof' ).value ),
+			agreed: dates.parse( document.getElementById( 'mat-cd-agreed' ).value ),
+			accepted: dates.parse( document.getElementById( 'mat-cd-accepted' ).value ),
 		};
-		var anyDate = dates.notice || dates.proof || dates.agreed;
+		var anyDate = Object.keys( given ).some( function ( k ) { return given[ k ] !== null; } );
 		var anyDue = false;
-		function row( label, field, text ) {
-			var due = anyDate ? dueDate( field, text, dates ) : '';
-			anyDue = anyDue || !! due;
-			return '<tr><th scope="row">' + label + '</th><td>' + text + due + '</td></tr>';
+		function row( label, step ) {
+			var r = dates.due( state, step, given, party );
+			var extra = '';
+			if ( anyDate && r.due ) {
+				extra = dueHtml( r );
+				anyDue = true;
+			} else if ( anyDate && party === 'own' && r.reason ) {
+				extra = small( MAT.escape( r.reason ) );
+			}
+			return '<tr><th scope="row">' + label + '</th><td>' + MAT.escape( r.text ) + extra + '</td></tr>';
 		}
 
 		if ( state ) {
+			var blocked = dates.scope( state, party );
 			html += '<h3 style="margin-top:0;">' + state.name + '</h3>';
+			if ( blocked ) {
+				html += '<p><strong>' + MAT.escape( blocked ) + '</strong>' + ( party === 'other' ? ' Ask the adjuster for a decision date in writing, and complain to the state regulator if the claim stalls.' : '' ) + '</p>';
+			}
+			if ( party === 'other' && state.party === 'first' ) {
+				html += '<p style="font-size:.9rem;">For reference, these are the rules for a claim with your own insurer:</p>';
+			}
 			html += '<table class="mat-table"><tbody>';
-			html += row( 'Acknowledge your claim', 'acknowledge', state.acknowledge );
-			html += row( 'Accept or deny it', 'decide', state.decide );
-			html += row( 'Pay after agreement', 'pay', state.pay );
+			html += row( 'Acknowledge your claim', 'acknowledge' );
+			html += row( 'Accept or deny it', 'decide' );
+			html += row( 'Pay after agreement', 'pay' );
+			if ( state.rules && state.rules.outer ) {
+				html += row( 'Outer limit', 'outer' );
+			}
 			html += '</tbody></table>';
-			if ( anyDate && ! anyDue ) {
-				html += '<p style="font-size:.9rem;">None of these rules count from the dates you entered, or the state sets no fixed number of days, so there is no exact due date to show.</p>';
+			if ( anyDate && ! anyDue && ! blocked ) {
+				html += '<p style="font-size:.9rem;">We can\'t calculate an exact date from what you entered: the state sets no fixed number of days, or the date that starts the clock is missing.</p>';
 			}
 			if ( state.note ) {
 				html += '<p>' + state.note + '</p>';

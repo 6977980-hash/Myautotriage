@@ -53,7 +53,7 @@ $meta  = mat_state_laws_meta();
 						echo ' ';
 					} elseif ( $d ) {
 						/* translators: 1: state, 2: acknowledge, 3: decide, 4: pay */
-						printf( esc_html__( 'In %1$s an insurer must acknowledge your claim %2$s, accept or deny it %3$s, and pay %4$s.', 'myautotriage' ), esc_html( $state['name'] ), esc_html( mat_state_within( $d['acknowledge'] ) ), esc_html( mat_state_within( $d['decide'] ) ), esc_html( mat_state_within( $d['pay'] ) ) );
+						printf( esc_html__( 'On a claim with your own insurer in %1$s, it must acknowledge the claim %2$s, accept or deny it %3$s, and pay %4$s.', 'myautotriage' ), esc_html( $state['name'] ), esc_html( mat_state_within( $d['acknowledge'] ) ), esc_html( mat_state_within( $d['decide'] ) ), esc_html( mat_state_within( $d['pay'] ) ) );
 						echo ' ';
 					}
 					if ( $state['total_loss'] ) {
@@ -86,6 +86,7 @@ $meta  = mat_state_laws_meta();
 							</tbody>
 						</table>
 					</div>
+					<p><strong><?php echo esc_html( mat_state_deadline_scope( $state ) ); ?></strong></p>
 					<?php if ( ! empty( $d['note'] ) ) : ?>
 						<p><?php echo esc_html( $d['note'] ); ?></p>
 					<?php endif; ?>
@@ -133,12 +134,19 @@ $meta  = mat_state_laws_meta();
 						?>
 						<p>
 							<?php
-							/* translators: 1: percentage, 2: dollar amount */
-							printf( esc_html__( 'Example: for a car worth $15,000, a repair estimate of %2$s or more (%1$d%%) makes it a total loss.', 'myautotriage' ), (int) round( $tl['threshold'] * 100 ), esc_html( '$' . number_format_i18n( $limit ) ) );
+							if ( mat_state_total_loss_is_over( $state ) ) {
+								/* translators: 1: percentage, 2: dollar amount */
+								printf( esc_html__( 'Example: for a car worth $15,000, repairs must cost more than %2$s (%1$d%%) to meet this rule; exactly %2$s does not.', 'myautotriage' ), (int) round( $tl['threshold'] * 100 ), esc_html( '$' . number_format_i18n( $limit ) ) );
+							} else {
+								/* translators: 1: percentage, 2: dollar amount */
+								printf( esc_html__( 'Example: for a car worth $15,000, repairs of %2$s or more (%1$d%%) meet this rule.', 'myautotriage' ), (int) round( $tl['threshold'] * 100 ), esc_html( '$' . number_format_i18n( $limit ) ) );
+							}
+							echo ' ';
+							esc_html_e( 'The insurer can also total a car below that line when repairs plus salvage value come close to what the car is worth.', 'myautotriage' );
 							?>
 						</p>
 					<?php elseif ( 'formula' === $tl['type'] ) : ?>
-						<p><?php esc_html_e( 'Example: a car worth $15,000 with $3,000 of salvage value is a total loss once the repair estimate reaches $12,000, because $12,000 + $3,000 equals its value.', 'myautotriage' ); ?></p>
+						<p><?php esc_html_e( 'Example: a car worth $15,000 with $3,000 of salvage value reaches the line at a repair estimate of about $12,000, because $12,000 + $3,000 equals its value.', 'myautotriage' ); ?></p>
 					<?php else : ?>
 						<p><?php esc_html_e( 'In practice most insurers apply the total loss formula: a car worth $15,000 with $3,000 of salvage value is usually totaled once repairs reach about $12,000. Ask the adjuster which test they used and for the valuation report.', 'myautotriage' ); ?></p>
 					<?php endif; ?>

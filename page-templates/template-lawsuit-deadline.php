@@ -10,7 +10,7 @@
  */
 
 get_header();
-wp_enqueue_script( 'mat-sol', MAT_URI . '/assets/js/calculators/lawsuit-deadline.js', array( 'mat-tools' ), MAT_VERSION, true );
+wp_enqueue_script( 'mat-sol', MAT_URI . '/assets/js/calculators/lawsuit-deadline.js', array( 'mat-tools', 'mat-dates' ), MAT_VERSION, true );
 $hub = get_page_by_path( MAT_STATE_HUB_SLUG ) ? trailingslashit( mat_state_hub_url() ) : '';
 ?>
 <div class="mat-tool">
