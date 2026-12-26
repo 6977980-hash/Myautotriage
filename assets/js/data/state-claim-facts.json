@@ -14,7 +14,9 @@
 		"AK": {
 			"fault": {
 				"rule": "pure_comparative",
-				"citation": "Alaska Stat. § 09.17.080"
+				"citation": "Alaska Stat. § 09.17.080",
+				"source_url": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=09.17.080&secEnd=09.17.080",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -67,7 +69,9 @@
 		"AZ": {
 			"fault": {
 				"rule": "pure_comparative",
-				"citation": "A.R.S. § 12-2505"
+				"citation": "A.R.S. § 12-2505",
+				"source_url": "https://www.azleg.gov/ars/12/02505.htm",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -129,7 +133,9 @@
 		"CT": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "Conn. Gen. Stat. § 52-572h"
+				"citation": "Conn. Gen. Stat. § 52-572h",
+				"source_url": "https://www.cga.ct.gov/current/pub/chap_925.htm",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -170,7 +176,9 @@
 		"DE": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "10 Del. C. § 8132"
+				"citation": "10 Del. C. § 8132",
+				"source_url": "https://delcode.delaware.gov/title10/c081/index.html",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -197,7 +205,9 @@
 					"date": "2023-03-24",
 					"rule": "pure_comparative",
 					"unsettled": "For a Florida accident before March 24, 2023, which rule applies depends on when the lawsuit was filed, and courts have been asked whether the newer rule reaches older accidents. Ask a Florida lawyer."
-				}
+				},
+				"source_url": "http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0700-0799/0768/Sections/0768.81.html",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -238,7 +248,9 @@
 		"HI": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "Haw. Rev. Stat. § 663-31"
+				"citation": "Haw. Rev. Stat. § 663-31",
+				"source_url": "https://data.capitol.hawaii.gov/hrscurrent/Vol13_Ch0601-0676/HRS0663/HRS_0663-0031.htm",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -253,7 +265,9 @@
 		"IA": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "Iowa Code § 668.3"
+				"citation": "Iowa Code § 668.3",
+				"source_url": "https://www.legis.iowa.gov/docs/code/668.3.pdf",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -268,7 +282,9 @@
 		"ID": {
 			"fault": {
 				"rule": "bar_50",
-				"citation": "Idaho Code § 6-801"
+				"citation": "Idaho Code § 6-801",
+				"source_url": "https://legislature.idaho.gov/statutesrules/idstat/title6/t6ch8/sect6-801/",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -299,7 +315,9 @@
 			"fault": {
 				"rule": "bar_51",
 				"citation": "Ind. Code § 34-51-2-6",
-				"note": "Claims against government drivers or agencies still use pure contributory negligence."
+				"note": "Claims against government drivers or agencies still use pure contributory negligence.",
+				"source_url": "https://iga.in.gov/ic/2025/Title_34/Article_51/Chapter_2.pdf",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -314,7 +332,9 @@
 		"KS": {
 			"fault": {
 				"rule": "bar_50",
-				"citation": "K.S.A. § 60-258a"
+				"citation": "K.S.A. § 60-258a",
+				"source_url": "http://www.kslegislature.org/li/b2025_26/statute/060_000_0000_chapter/060_002_0000_article/060_002_0058a_section/060_002_0058a_k/",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -350,7 +370,10 @@
 				"before": {
 					"date": "2026-01-01",
 					"rule": "pure_comparative"
-				}
+				},
+				"source_url": "https://legis.la.gov/legis/Law.aspx?d=109387",
+				"verified_on": "2026-12-26",
+				"bar_at": 51
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -371,7 +394,9 @@
 		"MA": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "M.G.L. c. 231, § 85"
+				"citation": "M.G.L. c. 231, § 85",
+				"source_url": "https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleII/Chapter231/Section85",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 3,
@@ -401,7 +426,9 @@
 		"ME": {
 			"fault": {
 				"rule": "bar_50",
-				"citation": "14 M.R.S. § 156"
+				"citation": "14 M.R.S. § 156",
+				"source_url": "https://legislature.maine.gov/statutes/14/title14sec156.html",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 6,
@@ -417,7 +444,9 @@
 			"fault": {
 				"rule": "bar_51",
 				"citation": "MCL § 600.2959",
-				"explain": "Your recovery is cut by your share of the fault. If you are more than 50% at fault you can still recover reduced economic damages, such as medical bills, but not pain-and-suffering damages."
+				"explain": "Your recovery is cut by your share of the fault. If you are more than 50% at fault you can still recover reduced economic damages, such as medical bills, but not pain-and-suffering damages.",
+				"source_url": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-2959",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 3,
@@ -438,7 +467,9 @@
 		"MN": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "Minn. Stat. § 604.01"
+				"citation": "Minn. Stat. § 604.01",
+				"source_url": "https://www.revisor.mn.gov/statutes/cite/604.01",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 6,
@@ -458,7 +489,9 @@
 			"lawsuit_deadline": {
 				"injury_years": 5,
 				"citation": "Mo. Rev. Stat. § 516.120",
-				"property_years": 5
+				"property_years": 5,
+				"source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=516.120",
+				"verified_on": "2026-12-26"
 			},
 			"regulator": {
 				"name": "Missouri Department of Commerce and Insurance",
@@ -483,7 +516,9 @@
 		"MT": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "Mont. Code § 27-1-702"
+				"citation": "Mont. Code § 27-1-702",
+				"source_url": "https://archive.legmt.gov/bills/mca/title_0270/chapter_0010/part_0070/section_0020/0270-0010-0070-0020.html",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 3,
@@ -513,7 +548,9 @@
 		"ND": {
 			"fault": {
 				"rule": "bar_50",
-				"citation": "N.D.C.C. § 32-03.2-02"
+				"citation": "N.D.C.C. § 32-03.2-02",
+				"source_url": "https://ndlegis.gov/cencode/t32c03-2.pdf",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 6,
@@ -528,7 +565,9 @@
 		"NE": {
 			"fault": {
 				"rule": "bar_50",
-				"citation": "Neb. Rev. Stat. § 25-21,185.09"
+				"citation": "Neb. Rev. Stat. § 25-21,185.09",
+				"source_url": "https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,185.09",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 4,
@@ -593,7 +632,9 @@
 		"NV": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "NRS § 41.141"
+				"citation": "NRS § 41.141",
+				"source_url": "https://www.leg.state.nv.us/NRS/NRS-041.html",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -625,7 +666,9 @@
 		"OH": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "Ohio Rev. Code § 2315.33"
+				"citation": "Ohio Rev. Code § 2315.33",
+				"source_url": "https://codes.ohio.gov/ohio-revised-code/section-2315.33",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -655,7 +698,9 @@
 		"OR": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "ORS 31.600"
+				"citation": "ORS 31.600",
+				"source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors031.html",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -670,7 +715,9 @@
 		"PA": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "42 Pa.C.S. § 7102"
+				"citation": "42 Pa.C.S. § 7102",
+				"source_url": "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.071.002.000..HTM",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -685,7 +732,9 @@
 		"RI": {
 			"fault": {
 				"rule": "pure_comparative",
-				"citation": "R.I. Gen. Laws § 9-20-4"
+				"citation": "R.I. Gen. Laws § 9-20-4",
+				"source_url": "https://webserver.rilegislature.gov/Statutes/TITLE9/9-20/9-20-4.htm",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 3,
@@ -720,7 +769,9 @@
 		"SD": {
 			"fault": {
 				"rule": "slight_gross",
-				"citation": "SDCL § 20-9-2"
+				"citation": "SDCL § 20-9-2",
+				"source_url": "https://sdlegislature.gov/Statutes/20-9-2",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 3,
@@ -751,7 +802,9 @@
 		"TX": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "Tex. Civ. Prac. & Rem. Code § 33.001"
+				"citation": "Tex. Civ. Prac. & Rem. Code § 33.001",
+				"source_url": "https://tcss.legis.texas.gov/resources/CP/htm/CP.33.htm",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -772,7 +825,9 @@
 		"UT": {
 			"fault": {
 				"rule": "bar_50",
-				"citation": "Utah Code § 78B-5-818"
+				"citation": "Utah Code § 78B-5-818",
+				"source_url": "https://le.utah.gov/xcode/Title78B/Chapter5/78B-5-S818.html",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 4,
@@ -827,7 +882,9 @@
 		"WA": {
 			"fault": {
 				"rule": "pure_comparative",
-				"citation": "RCW 4.22.005"
+				"citation": "RCW 4.22.005",
+				"source_url": "https://app.leg.wa.gov/RCW/default.aspx?cite=4.22.005",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 3,
@@ -857,7 +914,9 @@
 		"WV": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "W. Va. Code § 55-7-13a"
+				"citation": "W. Va. Code §§ 55-7-13a, 55-7-13c(c)",
+				"source_url": "https://code.wvlegislature.gov/55-7-13C/",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
@@ -872,7 +931,9 @@
 		"WY": {
 			"fault": {
 				"rule": "bar_51",
-				"citation": "Wyo. Stat. § 1-1-109"
+				"citation": "Wyo. Stat. § 1-1-109",
+				"source_url": "https://wyoleg.gov/statutes/compress/title01.pdf",
+				"verified_on": "2026-12-26"
 			},
 			"lawsuit_deadline": {
 				"injury_years": 4,

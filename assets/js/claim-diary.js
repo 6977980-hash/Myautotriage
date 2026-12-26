@@ -87,6 +87,9 @@
 	}
 
 	function deadlineAlert( label, r, now ) {
+		if ( r.notCovered ) {
+			return alertItem( 'info', label + ': no date to show', r.reason );
+		}
 		if ( ! r.due ) {
 			return alertItem( 'info', label + ': ' + r.text, r.reason );
 		}
@@ -107,18 +110,20 @@
 			// Older diaries have no answer here; the form shows "My own insurer".
 			var party = c.party || 'own';
 			var blocked = dates.scope( s, party );
-			if ( blocked ) {
+			if ( given.proof !== null && given.notice !== null && given.proof < given.notice ) {
+				items.push( alertItem( 'warn', 'Check your dates', 'The proof of loss date is before the date you reported the claim, so we can\'t work out the insurer\'s deadlines.' ) );
+			} else if ( blocked ) {
 				items.push( alertItem( 'info', 'No claim deadline to show', blocked + ( party === 'other' ? ' Ask the adjuster for a decision date in writing and log it below.' : '' ) ) );
 			} else {
 				var ack = dates.due( s, 'acknowledge', given, party );
 				var decide = dates.due( s, 'decide', given, party );
 				var answered = store.entries.some( function ( e ) { return e.type !== 'sent' && e.type !== 'docs' && e.type !== 'note'; } );
-				if ( ( ack.due || ack.missing ) && ! answered ) {
+				if ( ( ack.due || ack.missing || ack.notCovered ) && ! answered ) {
 					items.push( deadlineAlert( 'Insurer should acknowledge your claim', ack, now ) );
 				}
 				var decided = store.entries.some( function ( e ) { return e.type === 'offer' || e.type === 'payment' || e.type === 'denial'; } );
 				if ( ! decided ) {
-					items.push( deadlineAlert( decide.due || decide.missing ? 'Insurer should accept or deny the claim' : 'Decision deadline', decide, now ) );
+					items.push( deadlineAlert( decide.due || decide.missing || decide.notCovered ? 'Insurer should accept or deny the claim' : 'Decision deadline', decide, now ) );
 				}
 				if ( s.note ) {
 					items.push( alertItem( 'info', 'About ' + s.name + '\'s rule', s.note ) );

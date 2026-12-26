@@ -52,6 +52,11 @@ wp_enqueue_script( 'mat-mt', MAT_URI . '/assets/js/calculators/mini-tort.js', ar
 					<option value="no"><?php esc_html_e( 'No', 'myautotriage' ); ?></option>
 				</select>
 			</div>
+			<div class="mat-field">
+				<label for="mat-mt-date"><?php esc_html_e( 'Accident date (optional)', 'myautotriage' ); ?></label>
+				<input type="date" id="mat-mt-date">
+				<span class="mat-field__hint"><?php esc_html_e( 'The cap is $1,000 for accidents on or before July 1, 2020. Leave blank for the current $3,000 cap.', 'myautotriage' ); ?></span>
+			</div>
 			<p id="mat-mt-error" class="mat-form-error" role="alert" hidden></p>
 			<div class="mat-tool-actions">
 				<button type="submit" class="mat-btn mat-btn--primary mat-btn--lg"><?php esc_html_e( 'Calculate my mini-tort claim', 'myautotriage' ); ?></button>

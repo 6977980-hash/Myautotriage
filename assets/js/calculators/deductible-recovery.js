@@ -29,6 +29,8 @@
 	function fail( message, el ) {
 		errorBox.textContent = message;
 		errorBox.hidden = false;
+		resultBox.hidden = true;
+		wrap.hidden = true;
 		if ( el ) {
 			el.setAttribute( 'aria-invalid', 'true' );
 			el.focus();

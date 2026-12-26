@@ -253,12 +253,7 @@
 
 	if ( copyBtn ) {
 		copyBtn.addEventListener( 'click', function () {
-			if ( navigator.clipboard && navigator.clipboard.writeText ) {
-				navigator.clipboard.writeText( preview.textContent ).then( function () {
-					copyBtn.textContent = 'Copied!';
-					setTimeout( function () { copyBtn.textContent = 'Copy text'; }, 1800 );
-				} );
-			}
+			MAT.copyText( preview, copyBtn );
 		} );
 	}
 

@@ -32,7 +32,7 @@ $variants = array(
 	),
 	'diminished-value-demand-letter-generator' => array(
 		'type'    => 'diminished-value',
-		'lead'    => __( 'Generate a diminished value demand letter — pairs perfectly with the 17c diminished value calculator.', 'myautotriage' ),
+		'lead'    => __( 'Generate a diminished value demand letter — works with the figure from our diminished value calculator.', 'myautotriage' ),
 	),
 	'small-claims-demand-letter-generator' => array(
 		'type'    => 'small-claims',
@@ -94,7 +94,7 @@ $variant_guides = array(
 		),
 	),
 	'diminished-value-demand-letter-generator' => array(
-		'excerpt' => __( 'My car was worth about $31,000 before the crash. Even after a proper repair, the accident on its history report lowers its resale value. The 17c method gives at least $1,240 ($3,100 cap × 0.50 for moderate damage to structure and panels × 0.80 for 20,000 to 39,999 miles), and the enclosed independent appraisal puts the loss at $2,900. I am requesting $2,900.', 'myautotriage' ),
+		'excerpt' => __( 'My car was worth about $31,000 before the crash. Even after a proper repair, the accident on its history report lowers its resale value. The 17c formula gives $1,240 ($3,100 cap × 0.50 for moderate damage to structure and panels × 0.80 for 20,000 to 39,999 miles), and the enclosed independent appraisal puts the loss at $2,900. I am requesting $2,900.', 'myautotriage' ),
 		'heading' => __( 'What makes a diminished value claim stronger', 'myautotriage' ),
 		'tips'    => array(
 			__( 'The car\'s value before the accident and an estimate of what it is worth now, repaired, with an accident on its history report.', 'myautotriage' ),
@@ -103,7 +103,7 @@ $variant_guides = array(
 		),
 		'faqs'    => array(
 			array( 'question' => __( 'Can I claim diminished value from my own insurer?', 'myautotriage' ), 'answer' => __( 'Usually not. Most states allow it only as a third-party claim against the at-fault driver; Georgia is a well-known exception that also allows it under your own policy in some cases.', 'myautotriage' ) ),
-			array( 'question' => __( 'How is diminished value calculated?', 'myautotriage' ), 'answer' => __( 'Insurers often start with the 17c formula, which caps the loss at 10% of the car\'s value. Use our calculator for a first estimate and an appraisal to argue for more.', 'myautotriage' ) ),
+			array( 'question' => __( 'How is diminished value calculated?', 'myautotriage' ), 'answer' => __( 'There is no set formula. Some insurers use 17c, which caps the loss at 10% of the car\'s value. Use our calculator for a first estimate, and comparable sales or an appraisal to prove your actual loss.', 'myautotriage' ) ),
 		),
 	),
 	'small-claims-demand-letter-generator' => array(

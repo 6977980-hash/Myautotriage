@@ -20,13 +20,11 @@
 	var esc = MAT.escape;
 	var dates = MAT.dates;
 
-	fetch( form.getAttribute( 'data-json' ) ).then( function ( r ) { return r.json(); } ).then( function ( json ) {
+	var showLoadError = MAT.loadData( form.getAttribute( 'data-json' ), resultBox, null, function ( json ) {
 		facts = json;
 		if ( waiting ) {
 			form.requestSubmit();
 		}
-	} ).catch( function () {
-		MAT.showError( resultBox, 'Could not load state data. Please refresh the page.' );
 	} );
 
 	function formatDate( d ) {
@@ -53,7 +51,7 @@
 	form.addEventListener( 'submit', function ( e ) {
 		e.preventDefault();
 		if ( ! facts ) {
-			waiting = true; // a shared link can submit before the data is here
+			waiting = ! showLoadError(); // a shared link can submit before the data is here
 			return;
 		}
 		var stateEl = document.getElementById( 'mat-sol-state' );
@@ -63,6 +61,7 @@
 		var fail = function ( msg, el ) {
 			errorBox.textContent = msg;
 			errorBox.hidden = false;
+			resultBox.hidden = true;
 			el.setAttribute( 'aria-invalid', 'true' );
 			el.focus();
 		};

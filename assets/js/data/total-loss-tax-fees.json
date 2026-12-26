@@ -20,6 +20,7 @@
    "fees": "yes",
    "third_party": "no_rule",
    "note": "No state sales tax, but local taxes, license and transfer fees for a comparable car are owed, also if you keep the salvage.",
+   "reopen": "In Alaska, if you tell your insurer within 60 days of getting the payment that you can't buy a comparable car for that amount, it has to reopen the claim (3 AAC 26.080(j)).",
    "citation": "3 AAC 26.080; Alaska Bulletin 93-8"
   },
   "AZ": {
@@ -105,6 +106,7 @@
    "fees": "yes",
    "third_party": "no_rule",
    "note": "If you buy or lease a replacement within 30 days of the settlement, the insurer pays sales tax, transfer and title fees on up to the total-loss value.",
+   "reopen": "In Illinois, if you tell your insurer within 30 days of getting the payment that you can't buy a comparable car for that amount, it has to reopen the claim (Ill. Admin. Code tit. 50, § 919.80(c)).",
    "citation": "Ill. Admin. Code tit. 50, § 919.80(c)"
   },
   "IN": {
@@ -119,6 +121,7 @@
    "fees": "yes",
    "third_party": "no_rule",
    "note": "Cash settlement on a comparable car must include all applicable taxes, license fees and other fees.",
+   "reopen": "In Iowa, if you tell your insurer within 35 days of getting the payment that you can't buy a comparable car for that amount, it has to reopen the claim (Iowa Admin. Code r. 191-15.43).",
    "citation": "Iowa Admin. Code r. 191-15.43"
   },
   "KS": {
@@ -133,6 +136,7 @@
    "fees": "yes",
    "third_party": "yes",
    "note": "Cash settlement must include all applicable taxes, license fees and other fees; the regulation covers third-party claimants too.",
+   "reopen": "In Kentucky, if you tell your insurer within 35 days of getting the payment that you can't buy a comparable car for that amount, it has to reopen the claim (806 KAR 12:095).",
    "citation": "806 KAR 12:095"
   },
   "LA": {
@@ -238,6 +242,7 @@
    "fees": "no",
    "third_party": "yes",
    "note": "Sales tax is added to the car's value; insurers don't have to pay transfer or title fees. Third-party total losses follow the same minimum-offer rules.",
+   "reopen": "In New York, if you tell your insurer in writing within 35 calendar days after it mailed the payment that you can't buy a comparable car for that amount, it has to reopen the claim (11 NYCRR 216.7(c)(4)).",
    "citation": "11 NYCRR 216.6, 216.7"
   },
   "NC": {
@@ -273,6 +278,7 @@
    "fees": "yes",
    "third_party": "yes",
    "note": "No state sales tax, but license and other fees must be included, for third-party claims too.",
+   "reopen": "In Oregon, if you tell your insurer within 35 days of getting the payment that you can't buy a comparable car for that amount, it has to reopen the claim (Or. Admin. R. 836-080-0240(6)).",
    "citation": "Or. Admin. R. 836-080-0240"
   },
   "PA": {
@@ -287,6 +293,7 @@
    "fees": "yes",
    "third_party": "yes",
    "note": "Cash settlement must include all applicable taxes, license fees and other fees; the rule's \"claimant\" includes third parties.",
+   "reopen": "In Rhode Island, if you tell your insurer within 35 days of getting the payment that you can't buy a comparable car for that amount, it has to reopen the claim (230-RICR-20-40-2.8).",
    "citation": "R.I. Code R. 11-5-73:8"
   },
   "SC": {
@@ -322,6 +329,7 @@
    "fees": "yes",
    "third_party": "yes",
    "note": "Cash settlement must include all applicable taxes, license fees and other fees; same for third-party claims.",
+   "reopen": "In Utah, if you tell your insurer within 30 days of getting the payment that you can't buy a comparable car for that amount, it has to reopen the claim (Utah Admin. Code R590-190-11(1)).",
    "citation": "Utah Admin. Code R590-190"
   },
   "VT": {
@@ -343,6 +351,7 @@
    "fees": "yes",
    "third_party": "yes",
    "note": "Settlement must include taxes and fees (pro-rated where annual), for third-party claims too, whether or not you keep the car.",
+   "reopen": "In Washington, your insurer has to reopen the claim if, within 35 calendar days after it sent the final payment, you can't buy a comparable car for that amount but did find one that costs more (WAC 284-30-391(6)).",
    "citation": "WAC 284-30-391"
   },
   "WV": {

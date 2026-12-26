@@ -12,7 +12,7 @@ wp_enqueue_script( 'mat-dv', MAT_URI . '/assets/js/calculators/diminished-value.
 	<div class="mat-container mat-narrow">
 		<div class="mat-tool__intro">
 			<h1><?php the_title(); ?></h1>
-			<p><?php esc_html_e( "Estimate what your car's resale value dropped after an accident, using the industry-standard 17c formula — the same starting point insurers and independent appraisers use.", 'myautotriage' ); ?></p>
+			<p><?php esc_html_e( "Estimate what your car's resale value dropped after an accident, using 17c, one formula some insurers use. It is not required by law, and your actual loss may be higher or lower.", 'myautotriage' ); ?></p>
 		</div>
 		<?php mat_tool_short_answer( 'diminished-value-calculator' ); ?>
 
@@ -74,11 +74,11 @@ wp_enqueue_script( 'mat-dv', MAT_URI . '/assets/js/calculators/diminished-value.
 		mat_faq_block( array_merge( array(
 			array(
 				'question' => __( 'What is the 17c formula?', 'myautotriage' ),
-				'answer'   => __( "The 17c formula comes from Mabry v. State Farm (Georgia, 2001) and estimates diminished value as 10% of the vehicle's value, adjusted down by a damage-severity multiplier and a mileage multiplier. It's widely used by insurers as a starting baseline.", 'myautotriage' ),
+				'answer'   => __( "17c is one formula some insurers use. It estimates diminished value as 10% of the vehicle's value, adjusted down by a damage factor and a mileage factor. The name comes from paragraph 17(c) of the settlement order that followed State Farm v. Mabry (Georgia, 2001). That case required insurers to assess diminished value; it did not set this formula, and Georgia's insurance department said in 2008 that it never endorsed one.", 'myautotriage' ),
 			),
 			array(
 				'question' => __( 'Is the 17c number the most I can claim?', 'myautotriage' ),
-				'answer'   => __( 'No. It is a conservative baseline. An independent appraisal that looks at actual comparable sales of similar vehicles with and without accident history often supports a higher number, especially on newer or low-mileage vehicles.', 'myautotriage' ),
+				'answer'   => __( 'No. No law makes 17c a maximum or a minimum, and your actual loss may be higher or lower. Comparable sales of similar vehicles with and without accident history, or an independent appraisal, are stronger evidence than the formula.', 'myautotriage' ),
 			),
 			array(
 				'question' => __( 'Can I claim diminished value from my own insurance company?', 'myautotriage' ),

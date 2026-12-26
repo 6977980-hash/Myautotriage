@@ -42,7 +42,9 @@
 				if ( party === 'own' ) {
 					rows.push( '<li>Your insurer must ' + rule + '</li>' );
 				} else if ( party === 'other' ) {
-					rows.push( '<li>' + ( s.claim.party === 'first'
+					rows.push( '<li>' + ( s.claim.other
+						? 'The other driver\'s insurer must ' + esc( s.claim.other ) + '.'
+						: s.claim.party === 'first'
 						? esc( s.name ) + '\'s claim deadlines protect people claiming on their own policy, so they set no date for the other driver\'s insurer. Ask the adjuster for a decision date in writing.'
 						: 'We haven\'t confirmed that ' + esc( s.name ) + '\'s claim deadlines cover claims against the other driver\'s insurer. Ask the adjuster for a decision date in writing.' ) + '</li>' );
 				} else {

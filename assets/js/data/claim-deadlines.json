@@ -1,5 +1,5 @@
 {
-	"source": "Deadlines for every state come from that state's unfair claims settlement practices statute or regulation, read by our editorial team in October 2026; each state lists its citation. \"No fixed deadline\" means the law requires reasonable promptness without a number of days. Rules change; confirm with your state department of insurance before relying on a specific number of days.",
+	"source": "Deadlines for every state come from that state's unfair claims settlement practices statute or regulation, read by our editorial team in October and December 2026; each state lists its citation. \"No fixed deadline\" means the law requires reasonable promptness without a number of days. Rules change; confirm with your state department of insurance before relying on a specific number of days.",
 	"default": {
 		"acknowledge": "Around 10-15 calendar days is typical.",
 		"decide": "Around 15-40 days after you submit a complete proof of loss is typical.",
@@ -84,7 +84,11 @@
 					"unit": "calendar",
 					"trigger": "agreed"
 				}
-			}
+			},
+			"other": {
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"AK": {
 			"name": "Alaska",
@@ -111,7 +115,12 @@
 					"unit": "business",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": false,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"AZ": {
 			"name": "Arizona",
@@ -138,7 +147,12 @@
 					"unit": "calendar",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"AR": {
 			"name": "Arkansas",
@@ -165,7 +179,12 @@
 					"unit": "business",
 					"trigger": null
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"CA": {
 			"name": "California",
@@ -192,7 +211,13 @@
 					"unit": "calendar",
 					"trigger": "accepted"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": true,
+				"pay": true
+			},
+			"verified_on": "2026-12-26"
 		},
 		"CO": {
 			"name": "Colorado",
@@ -249,7 +274,11 @@
 					"unit": "calendar",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"DC": {
 			"name": "Washington D.C.",
@@ -298,7 +327,7 @@
 			"citation": "Ga. Comp. R. & Regs. R. 120-2-52-.03(1)-(5); O.C.G.A. § 33-6-34",
 			"source_url": "https://www.law.cornell.edu/regulations/georgia/Ga-Comp-R-Regs-R-120-2-52-.03",
 			"verified": true,
-			"party": "unverified",
+			"party": "first",
 			"rules": {
 				"acknowledge": {
 					"count": 15,
@@ -317,7 +346,8 @@
 					"unit": "calendar",
 					"trigger": "agreed"
 				}
-			}
+			},
+			"verified_on": "2026-12-26"
 		},
 		"HI": {
 			"name": "Hawaii",
@@ -410,7 +440,11 @@
 					"unit": "calendar",
 					"trigger": "accepted"
 				}
-			}
+			},
+			"other": {
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"KS": {
 			"name": "Kansas",
@@ -432,7 +466,12 @@
 					"unit": "business",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"KY": {
 			"name": "Kentucky",
@@ -459,7 +498,11 @@
 					"unit": "calendar",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true
+			},
+			"verified_on": "2026-12-26"
 		},
 		"LA": {
 			"name": "Louisiana",
@@ -486,7 +529,18 @@
 					"unit": "calendar",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": true,
+				"pay": {
+					"count": 30,
+					"unit": "calendar",
+					"trigger": "agreed",
+					"text": "30 days after a written settlement agreement"
+				}
+			},
+			"verified_on": "2026-12-26"
 		},
 		"ME": {
 			"name": "Maine",
@@ -580,7 +634,13 @@
 					"unit": "business",
 					"trigger": "agreed"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": true,
+				"pay": true
+			},
+			"verified_on": "2026-12-26"
 		},
 		"MS": {
 			"name": "Mississippi",
@@ -664,7 +724,13 @@
 					"unit": "business",
 					"trigger": "agreed"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": true,
+				"pay": true
+			},
+			"verified_on": "2026-12-26"
 		},
 		"NV": {
 			"name": "Nevada",
@@ -696,18 +762,25 @@
 		},
 		"NH": {
 			"name": "New Hampshire",
-			"acknowledge": "10 working days",
+			"acknowledge": "7 days (10 working days if reported before January 1, 2027)",
 			"decide": "30 calendar days after notice of claim",
-			"pay": "5 working days after agreement",
-			"citation": "N.H. Code Admin. R. Ins 1002.03, 1002.04(b), 1002.05(a)-(f)",
+			"pay": "7 days after agreement (5 working days if reported before January 1, 2027)",
+			"citation": "N.H. Code Admin. R. Ins 1002.03, 1002.04(b), 1002.05(a)-(f) (as amended by #14713, effective January 1, 2027)",
 			"source_url": "https://gc.nh.gov/rules/state_agencies/ins1000.html",
 			"verified": true,
 			"party": "unverified",
 			"rules": {
 				"acknowledge": {
-					"count": 10,
-					"unit": "business",
-					"trigger": "notice"
+					"count": 7,
+					"unit": "calendar",
+					"trigger": "notice",
+					"before": {
+						"date": "2027-01-01",
+						"count": 10,
+						"unit": "business",
+						"trigger": "notice",
+						"text": "10 working days"
+					}
 				},
 				"decide": {
 					"count": 30,
@@ -715,11 +788,25 @@
 					"trigger": "notice"
 				},
 				"pay": {
-					"count": 5,
-					"unit": "business",
-					"trigger": "agreed"
+					"count": 7,
+					"unit": "calendar",
+					"trigger": "agreed",
+					"before": {
+						"date": "2027-01-01",
+						"count": 5,
+						"unit": "business",
+						"trigger": "agreed",
+						"text": "5 working days after agreement"
+					}
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": true,
+				"pay": true
+			},
+			"verified_on": "2026-12-26",
+			"note": "New Hampshire's amended claim rule takes effect January 1, 2027. It counts calendar days and moves a deadline that falls on a weekend or legal holiday to the next business day. We use the older times for claims reported before that date; the rule itself doesn't say how it treats claims already open."
 		},
 		"NJ": {
 			"name": "New Jersey",
@@ -746,7 +833,18 @@
 					"unit": "business",
 					"trigger": "agreed"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": {
+					"count": 45,
+					"unit": "calendar",
+					"trigger": "notice",
+					"text": "45 calendar days after notice of the claim (property damage)"
+				},
+				"pay": true
+			},
+			"verified_on": "2026-12-26"
 		},
 		"NM": {
 			"name": "New Mexico",
@@ -801,7 +899,11 @@
 					"unit": "business",
 					"trigger": "agreed"
 				}
-			}
+			},
+			"other": {
+				"pay": true
+			},
+			"verified_on": "2026-12-26"
 		},
 		"ND": {
 			"name": "North Dakota",
@@ -839,7 +941,13 @@
 					"unit": "calendar",
 					"trigger": "accepted"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": true,
+				"pay": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"OK": {
 			"name": "Oklahoma",
@@ -884,7 +992,12 @@
 					"unit": "calendar",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"PA": {
 			"name": "Pennsylvania",
@@ -906,7 +1019,12 @@
 					"unit": "business",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"RI": {
 			"name": "Rhode Island",
@@ -933,7 +1051,12 @@
 					"unit": "calendar",
 					"trigger": "accepted"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"SC": {
 			"name": "South Carolina",
@@ -954,14 +1077,15 @@
 			"citation": "SDCL 58-33-67(1), (3), (4)",
 			"source_url": "https://sdlegislature.gov/Statutes/Codified_Laws/DisplayStatute.aspx?Type=Statute&Statute=58-33-67",
 			"verified": true,
-			"party": "unverified",
+			"party": "first",
 			"rules": {
 				"acknowledge": {
 					"count": 30,
 					"unit": "calendar",
 					"trigger": "notice"
 				}
-			}
+			},
+			"verified_on": "2026-12-26"
 		},
 		"TN": {
 			"name": "Tennessee",
@@ -988,7 +1112,11 @@
 					"unit": "calendar",
 					"trigger": "accepted"
 				}
-			}
+			},
+			"other": {
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"TX": {
 			"name": "Texas",
@@ -1051,7 +1179,12 @@
 					"unit": "calendar",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"VT": {
 			"name": "Vermont",
@@ -1078,7 +1211,18 @@
 					"unit": "business",
 					"trigger": "agreed"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": {
+					"count": 30,
+					"unit": "business",
+					"trigger": "notice",
+					"text": "30 business days after notice of the claim (a decision, or a written reason for the delay)"
+				},
+				"pay": true
+			},
+			"verified_on": "2026-12-26"
 		},
 		"VA": {
 			"name": "Virginia",
@@ -1100,7 +1244,12 @@
 					"unit": "calendar",
 					"trigger": "proof"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"WA": {
 			"name": "Washington",
@@ -1135,7 +1284,11 @@
 					"unit": "business",
 					"trigger": null
 				}
-			}
+			},
+			"other": {
+				"decide": false
+			},
+			"verified_on": "2026-12-26"
 		},
 		"WV": {
 			"name": "West Virginia",
@@ -1162,7 +1315,13 @@
 					"unit": "business",
 					"trigger": "agreed"
 				}
-			}
+			},
+			"other": {
+				"acknowledge": true,
+				"decide": true,
+				"pay": true
+			},
+			"verified_on": "2026-12-26"
 		},
 		"WI": {
 			"name": "Wisconsin",

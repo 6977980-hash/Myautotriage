@@ -96,7 +96,7 @@ foreach ( $mat_laws as $mat_state ) {
 			<h2><?php esc_html_e( 'How to make the claim', 'myautotriage' ); ?></h2>
 			<ol>
 				<li><?php esc_html_e( 'Wait for the repair to finish and get the final invoice; the claim is for value lost after a proper repair.', 'myautotriage' ); ?></li>
-				<li><?php esc_html_e( 'Get evidence of the loss: an independent appraisal or dealer trade-in quotes with and without the accident history. The 17c formula is the insurer\'s starting point, not the market.', 'myautotriage' ); ?></li>
+				<li><?php esc_html_e( 'Get evidence of the loss: an independent appraisal or dealer trade-in quotes with and without the accident history. 17c is one formula some insurers use, not a measure of the market.', 'myautotriage' ); ?></li>
 				<li><?php esc_html_e( 'Send a written demand to the at-fault driver\'s insurer with the invoice, photos and the appraisal.', 'myautotriage' ); ?></li>
 				<li><?php esc_html_e( 'If they refuse, file a complaint with your state insurance department or sue in small claims court before the property damage deadline runs out.', 'myautotriage' ); ?></li>
 			</ol>
@@ -139,7 +139,7 @@ foreach ( $mat_laws as $mat_state ) {
 			),
 			array(
 				'question' => __( 'Does the 17c formula decide my diminished value?', 'myautotriage' ),
-				'answer'   => __( 'No. 17c came from a Georgia class action settlement and is what many insurers use as a starting point. It caps the loss at 10% of the car\'s value. A real market appraisal often comes out higher, especially for newer cars.', 'myautotriage' ),
+				'answer'   => __( 'No. 17c came from a Georgia class action settlement, and some insurers use it, but no state law requires it. It caps the loss at 10% of the car\'s value. Your actual loss may be higher or lower, and comparable sales or an appraisal are stronger evidence.', 'myautotriage' ),
 			),
 		) );
 
