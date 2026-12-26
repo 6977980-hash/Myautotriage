@@ -271,7 +271,7 @@ add_action( 'wp_loaded', 'mat_ensure_new_pages' );
  * re-run.
  */
 function mat_apply_content_fixes() {
-	$version = '10';
+	$version = '11';
 	if ( $version === get_option( 'mat_content_fixes_version' ) ) {
 		return;
 	}
@@ -499,6 +499,11 @@ function mat_content_fixes_2026_10_24() {
 		array( 'privacy-policy', 'page', '#The site sets no cookies for ordinary visitors \\(site administrators who log in get the standard WordPress login cookies\\)\\.#s', 'Google Analytics, described below, sets its own cookies to count visits. Apart from that, the site sets no cookies for ordinary visitors (site administrators who log in get the standard WordPress login cookies).' ),
 		array( 'privacy-policy', 'page', '#We do not currently run any analytics or tracking software on this site\\..*?how to opt out\\.#s', 'We use Google Analytics 4 to understand how the site is used, such as which pages are read, how visitors arrive, and roughly where they are and what device they use. Google Analytics sets cookies in your browser and sends this usage information to Google, which processes it under its own <a href="https://policies.google.com/technologies/partner-sites">privacy terms</a>. We see only aggregate reports, not who you are. What you type into our calculators and letter generators is not sent to Google Analytics. You can block it with the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>, or by blocking cookies in your browser.' ),
 		array( 'privacy-policy', 'page', '#October 24, 2026#s', 'October 26, 2026' ),
+		// 2026-12-26: share links keep their numbers after "#"; total loss wording.
+		array( 'privacy-policy', 'page', '#What you type into our calculators and letter generators is not sent to Google Analytics\\.(?! If you use)#s', 'What you type into our calculators and letter generators is not sent to Google Analytics. If you use "Copy link to this result", the link contains the numbers you entered, so share it only with people who may see them. Our pages read those numbers in the browser and remove them from the address before Google Analytics loads. Links copied before December 2026 also passed the numbers to our web server when opened.' ),
+		array( 'privacy-policy', 'page', '#October 26, 2026#s', 'December 26, 2026' ),
+		array( 'total-loss-threshold-calculator', 'page', '#once repair costs reach that share of the vehicle(\'|’)s value, it must be totaled\\.#s', 'once repair costs reach or pass that share of the vehicle\'s value, the law treats it as a total loss or requires a salvage title.' ),
+		array( 'totaled-car-payout-too-low-negotiate', 'post', '#the car is totaled once repairs reach a set share of its value, from 65% \\(Nevada\\) to 100% \\(Texas\\)\\.#s', 'once repairs reach or pass a set share of the car\'s value, from 65% (Nevada) to 100% (Texas), the law treats it as a total loss or requires a salvage title.' ),
 	);
 }
 

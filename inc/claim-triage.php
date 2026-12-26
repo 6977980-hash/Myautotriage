@@ -215,6 +215,7 @@ function mat_claim_triage_data() {
 				'acknowledge' => mat_state_within( $d['acknowledge'] ),
 				'decide'      => mat_state_within( $d['decide'] ),
 				'pay'         => mat_state_within( $d['pay'] ),
+				'party'       => $d['party'],
 			);
 		}
 		if ( $state['total_loss'] ) {

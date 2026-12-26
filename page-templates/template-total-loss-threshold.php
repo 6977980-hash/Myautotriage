@@ -32,12 +32,13 @@ wp_enqueue_script( 'mat-tlt', MAT_URI . '/assets/js/calculators/total-loss-thres
 				<div class="mat-field">
 					<label for="mat-tlt-repair"><?php esc_html_e( 'Estimated repair cost (USD)', 'myautotriage' ); ?></label>
 					<input type="number" id="mat-tlt-repair" min="0" step="1" placeholder="e.g. 14000" required>
+					<span class="mat-field__hint"><?php esc_html_e( 'Some states leave items out. In Texas, leave out repainting and the sales tax on the repairs.', 'myautotriage' ); ?></span>
 				</div>
 			</div>
 			<div class="mat-field">
 				<label for="mat-tlt-salvage"><?php esc_html_e( 'Estimated salvage value (USD) — optional', 'myautotriage' ); ?></label>
 				<input type="number" id="mat-tlt-salvage" min="0" step="1" placeholder="<?php esc_attr_e( 'Leave blank to use a default estimate', 'myautotriage' ); ?>">
-				<span class="mat-field__hint"><?php esc_html_e( 'Only used in Total Loss Formula states. If unsure, leave blank — we\'ll estimate around 18% of the vehicle value.', 'myautotriage' ); ?></span>
+				<span class="mat-field__hint"><?php esc_html_e( 'Shows whether the insurer may total the car on its own economics. If unsure, leave blank and we\'ll estimate around 18% of the vehicle value.', 'myautotriage' ); ?></span>
 			</div>
 			<div class="mat-tool-actions">
 				<button type="submit" class="mat-btn mat-btn--primary mat-btn--lg"><?php esc_html_e( 'Check total loss status', 'myautotriage' ); ?></button>
@@ -54,12 +55,12 @@ wp_enqueue_script( 'mat-tlt', MAT_URI . '/assets/js/calculators/total-loss-thres
 
 		<section class="mat-page__content">
 			<h2><?php esc_html_e( 'Total loss threshold by state', 'myautotriage' ); ?></h2>
-			<p><?php esc_html_e( 'The rule each state uses to decide when a car is a total loss. Open a state for the law behind it.', 'myautotriage' ); ?></p>
+			<p><?php esc_html_e( 'The rule in each state\'s law. Many of these decide when a car needs a salvage title; the insurer can still total a car on its own economics. Open a state for the law behind it.', 'myautotriage' ); ?></p>
 			<div class="mat-table-wrap">
 				<table class="mat-table">
 					<thead><tr>
 						<th><?php esc_html_e( 'State', 'myautotriage' ); ?></th>
-						<th><?php esc_html_e( 'When the car is a total loss', 'myautotriage' ); ?></th>
+						<th><?php esc_html_e( 'Total loss or salvage title rule', 'myautotriage' ); ?></th>
 					</tr></thead>
 					<tbody>
 						<?php foreach ( mat_state_laws() as $mat_state ) : ?>
@@ -85,7 +86,7 @@ wp_enqueue_script( 'mat-tlt', MAT_URI . '/assets/js/calculators/total-loss-thres
 		mat_faq_block( array_merge( array(
 			array(
 				'question' => __( "What's the difference between a percentage threshold and the Total Loss Formula?", 'myautotriage' ),
-				'answer'   => __( 'A percentage-threshold state totals a car once repairs reach a set percentage of its value (for example 75%). A Total Loss Formula (TLF) state instead adds the repair cost to the estimated salvage value and totals the car if that combined figure meets or exceeds the full value. Where state law sets no number, the insurer decides when repairs are uneconomical, and most insurers use the Total Loss Formula.', 'myautotriage' ),
+				'answer'   => __( 'A percentage-threshold state sets a share of the car\'s value (for example 75%) at which the law treats it as a total loss or requires a salvage title. Some laws say "more than" that share, others "that share or more". A Total Loss Formula (TLF) state instead adds the repair cost to the estimated salvage value and totals the car if that combined figure meets or exceeds the full value. Where state law sets no number, the insurer decides when repairs are uneconomical, and most insurers use the Total Loss Formula.', 'myautotriage' ),
 			),
 			array(
 				'question' => __( 'Can I ask my insurer to repair a car they want to total, or vice versa?', 'myautotriage' ),

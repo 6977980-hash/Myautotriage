@@ -1,8 +1,13 @@
 /**
  * Total Loss Threshold Calculator.
  *
- * Percentage-threshold states: total loss when repair cost >= threshold% x ACV.
- * Total Loss Formula (TLF) states: total loss when repair cost + salvage value >= ACV.
+ * Two separate questions, answered separately:
+ * - The state's rule. Percentage states compare repair cost with a share of
+ *   ACV; formula states compare repair cost + salvage value with ACV. Most
+ *   laws say "exceeds" ("comparator": "gt"), some "or more" ("gte"), and
+ *   many only decide the title ("title_only").
+ * - What the insurer may decide. It can total a car whenever repair cost +
+ *   salvage value reaches ACV, whatever the title rule says.
  */
 (function () {
 	'use strict';
@@ -88,24 +93,32 @@
 		var html = '';
 		var isTotal = false;
 		var ratio = repair / acv;
+		var more = state.comparator === 'gt';
+		var combined = repair + salvage;
+		var uneconomical = combined >= acv;
+		var limit = acv * ( state.threshold || 1 );
+
+		var sum = 'Repair estimate (' + usd( repair ) + ') + estimated salvage value (' + usd( Math.round( salvage ) ) + ( salvageGiven ? '' : ', a default 18% estimate' ) + ') = <strong>' + usd( Math.round( combined ) ) + '</strong> vs. a vehicle value of ' + usd( acv ) + '.';
 
 		if ( state.type === 'percentage' ) {
-			isTotal = ratio >= state.threshold;
-			html += '<p>' + esc( state.name ) + ' uses a <strong>' + MAT.pct( state.threshold ) + ' threshold</strong>: your car is a total loss if repair costs reach ' + MAT.pct( state.threshold ) + ' of its value.</p>';
+			// A cent of tolerance: 0.7 * 10000 isn't exactly 7000.
+			isTotal = more ? repair > limit + 0.005 : repair >= limit - 0.005;
+			html += '<p>' + esc( state.name ) + ' uses a <strong>' + MAT.pct( state.threshold ) + ' threshold</strong>: ' + ( state.title_only ? 'the law treats a car as salvage' : 'your car is a total loss' ) + ' if repair costs are ' + ( more ? 'more than ' + MAT.pct( state.threshold ) : MAT.pct( state.threshold ) + ' or more' ) + ' of its value.</p>';
 			html += '<p>Your repair estimate is <strong>' + MAT.pct( ratio ) + '</strong> of the vehicle value (' + usd( repair ) + ' of ' + usd( acv ) + ').</p>';
 			if ( ! isTotal ) {
-				html += '<p>Repairs would need to reach ' + usd( Math.ceil( acv * state.threshold ) ) + ' for the threshold to apply.</p>';
+				html += '<p>Repairs would need to ' + ( more ? 'go over ' : 'reach ' ) + usd( Math.ceil( limit - 0.005 ) ) + ' for the threshold to apply.</p>';
 			}
 		} else {
-			var combined = repair + salvage;
-			isTotal = combined >= acv;
+			isTotal = more ? combined > acv : combined >= acv;
 			if ( state.type === 'formula' ) {
-				html += '<p>' + esc( state.name ) + ' uses the <strong>Total Loss Formula</strong>: your car is a total loss if repair cost + estimated salvage value reaches or exceeds its full value.</p>';
+				html += '<p>' + esc( state.name ) + ' uses the <strong>Total Loss Formula</strong>: your car is a total loss if repair cost + estimated salvage value ' + ( more ? 'is more than' : 'reaches or exceeds' ) + ' its full value.</p>';
 			} else {
 				html += '<p>' + esc( state.name ) + ' law sets <strong>no fixed percentage</strong>: the insurer totals a car when it decides repairs are uneconomical. Most insurers use the Total Loss Formula (repair cost + salvage value vs. the car\'s value), so that test is shown here.</p>';
 			}
-			html += '<p>Repair estimate (' + usd( repair ) + ') + estimated salvage value (' + usd( Math.round( salvage ) ) + ( salvageGiven ? '' : ', a default 18% estimate' ) + ') = <strong>' + usd( Math.round( combined ) ) + '</strong> vs. a vehicle value of ' + usd( acv ) + '.</p>';
 		}
+
+		// Insurer states have only this test; elsewhere it is a second answer.
+		html += '<p>' + ( state.type === 'percentage' ? '<strong>What the insurer may decide:</strong> it can total a car when repairs plus salvage value reach the car\'s value. ' : '' ) + sum + '</p>';
 
 		if ( state.note ) {
 			html += '<p>' + esc( state.note ) + '</p>';
@@ -121,13 +134,19 @@
 		if ( hubUrl ) {
 			links.push( '<a href="' + esc( hubUrl + MAT.slug( state.name ) + '/' ) + '">' + esc( state.name ) + ' claim deadlines and total loss rules</a>' );
 		}
-		if ( isTotal && gapUrl ) {
+		var figure = 'Likely repairable';
+		if ( isTotal ) {
+			figure = state.title_only ? 'Over the ' + state.name + ' salvage title line' : 'Likely a total loss';
+		} else if ( uneconomical ) {
+			figure = 'The insurer may total it';
+		}
+		if ( ( isTotal || uneconomical ) && gapUrl ) {
 			links.push( '<a href="' + esc( MAT.toolLink( gapUrl, { 'gap-acv': acv } ) ) + '">Still owe on a loan? Check your GAP shortfall with this car value</a>' );
 		}
 
 		resultBox.className = 'mat-result-box';
 		MAT.showResult( resultBox,
-			'<p class="mat-result-box__figure">' + ( isTotal ? 'Likely a total loss' : 'Likely repairable' ) + '</p>' +
+			'<p class="mat-result-box__figure">' + esc( figure ) + '</p>' +
 			html +
 			'<p style="font-size:.9rem;">This is an estimate based on published state rules. Your insurer makes the final call using its own valuation and repair estimate, which can differ from yours.</p>' +
 			( links.length ? '<p style="margin-bottom:0;">' + links.join( '<br>' ) + '</p>' : '' ) );

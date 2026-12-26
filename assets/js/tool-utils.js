@@ -98,7 +98,7 @@ window.MAT = ( function () {
 		} );
 	}
 
-	/** This page's URL with the form's filled-in fields as query args. */
+	/** This page's URL with the form's filled-in fields after "#". */
 	function shareUrl( form ) {
 		var params = new URLSearchParams();
 		formFields( form ).forEach( function ( el ) {
@@ -108,7 +108,7 @@ window.MAT = ( function () {
 			}
 		} );
 		params.set( 'calc', '1' );
-		return window.location.origin + window.location.pathname + '?' + params.toString();
+		return window.location.origin + window.location.pathname + '#' + params.toString();
 	}
 
 	function resultActions( box, form ) {
@@ -126,6 +126,11 @@ window.MAT = ( function () {
 		copy.type = 'button';
 		copy.className = 'mat-btn mat-btn--ghost mat-btn--sm';
 		copy.textContent = 'Copy link to this result';
+		var note = document.createElement( 'span' );
+		note.className = 'mat-field__hint';
+		note.id = box.id + '-share-note';
+		note.textContent = 'The link contains the numbers you entered. Anyone you send it to can see them.';
+		copy.setAttribute( 'aria-describedby', note.id );
 		copy.addEventListener( 'click', function () {
 			var url = shareUrl( form );
 			var done = function () {
@@ -140,6 +145,7 @@ window.MAT = ( function () {
 		} );
 		wrap.appendChild( print );
 		wrap.appendChild( copy );
+		wrap.appendChild( note );
 		box.appendChild( wrap );
 	}
 
@@ -148,16 +154,22 @@ window.MAT = ( function () {
 	} );
 
 	/**
-	 * Fill a calculator from its link (?gap-payoff=21000&calc=1) and run it.
-	 * Also how one tool hands numbers to the next. Selects filled from JSON
+	 * Fill a calculator from its link (#gap-payoff=21000&calc=1) and run it.
+	 * shared-link.js has already taken the numbers out of the address, from
+	 * this form or the older ?gap-payoff=... one. Also how one tool hands
+	 * numbers to the next. Selects filled from JSON
 	 * (the state list) may not have their options yet, so wait for them.
 	 */
 	function prefillFromUrl() {
 		var form = shareableForm();
-		if ( ! form || ! window.location.search ) {
+		var params = form && window.matShared ? window.matShared.take() : null;
+		if ( ! params ) {
 			return;
 		}
-		var params = new URLSearchParams( window.location.search );
+		// Old share links used "cosmetic" for the bottom damage row.
+		if ( params.get( 'dv-damage' ) === 'cosmetic' ) {
+			params.set( 'dv-damage', 'none' );
+		}
 		var pending = [];
 		formFields( form ).forEach( function ( el ) {
 			var key = el.id.replace( /^mat-/, '' );
@@ -206,9 +218,11 @@ window.MAT = ( function () {
 	} else {
 		window.addEventListener( 'load', prefillFromUrl );
 	}
+	window.addEventListener( 'hashchange', prefillFromUrl );
 
 	/**
-	 * Link to another calculator with some of its fields filled in. With
+	 * Link to another calculator with some of its fields filled in, after
+	 * "#" so they stay in the browser. With
 	 * run, the calculator also runs on arrival (only when every required
 	 * field is in the link).
 	 */
@@ -222,7 +236,7 @@ window.MAT = ( function () {
 		if ( run ) {
 			params.set( 'calc', '1' );
 		}
-		return url + ( url.indexOf( '?' ) === -1 ? '?' : '&' ) + params.toString();
+		return url + '#' + params.toString();
 	}
 
 	function showResult( box, html ) {

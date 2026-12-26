@@ -1,5 +1,5 @@
 {
-	"reviewed": "2026-10-24",
+	"reviewed": "2026-12-26",
 	"sources": {
 		"fault": {
 			"label": "Matthiesen, Wickert & Lehrer: Contributory negligence and comparative fault laws in all 50 states (updated June 10, 2026)",
@@ -192,13 +192,23 @@
 			"fault": {
 				"rule": "bar_51",
 				"citation": "Fla. Stat. § 768.81(6)",
-				"note": "Applies to negligence lawsuits filed after March 24, 2023; earlier cases used pure comparative fault."
+				"note": "Applies to negligence lawsuits filed after March 24, 2023; earlier cases used pure comparative fault.",
+				"before": {
+					"date": "2023-03-24",
+					"rule": "pure_comparative",
+					"unsettled": "For a Florida accident before March 24, 2023, which rule applies depends on when the lawsuit was filed, and courts have been asked whether the newer rule reaches older accidents. Ask a Florida lawyer."
+				}
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
-				"citation": "Fla. Stat. § 95.11(4)(a)",
+				"citation": "Fla. Stat. § 95.11(5)(a); 2023 Fla. Laws ch. 2023-15",
 				"property_years": 2,
-				"note": "Two years applies to negligence claims that arose after March 24, 2023; older claims kept the four-year period."
+				"note": "Two years applies to negligence claims that arose after March 24, 2023; older claims kept the four-year period.",
+				"before": {
+					"date": "2023-03-25",
+					"injury_years": 4,
+					"property_years": 4
+				}
 			},
 			"small_claims": {
 				"limit": 8000,
@@ -344,9 +354,14 @@
 			},
 			"lawsuit_deadline": {
 				"injury_years": 2,
-				"citation": "La. Civ. Code art. 3493.1",
+				"citation": "La. Civ. Code art. 3493.1; former art. 3492 (2024 La. Acts No. 423)",
 				"property_years": 2,
-				"note": "Two years applies to accidents after July 1, 2024; earlier accidents had one year."
+				"note": "Two years applies to accidents after July 1, 2024; accidents on or before that date had one year.",
+				"before": {
+					"date": "2024-07-02",
+					"injury_years": 1,
+					"property_years": 1
+				}
 			},
 			"regulator": {
 				"name": "Louisiana Department of Insurance",
@@ -594,7 +609,8 @@
 			"fault": {
 				"rule": "pure_comparative",
 				"citation": "CPLR 1411; CPLR 1411(b) added by L. 2026 (S9008-C Part EE) for no-fault injury actions commenced on or after May 26, 2026",
-				"note": "Injury lawsuits under the no-fault law (Insurance Law Article 51) started on or after May 26, 2026 are barred if you are more at fault than the other side."
+				"note": "Injury lawsuits under the no-fault law (Insurance Law Article 51) started on or after May 26, 2026 are barred if you are more at fault than the other side.",
+				"over_half": "At more than 50% fault, an injury lawsuit under New York's no-fault law started on or after May 26, 2026 is barred, so that part would be $0. The reduced figure can still apply to damage to your car."
 			},
 			"lawsuit_deadline": {
 				"injury_years": 3,

@@ -187,6 +187,15 @@ function mat_brand_same_as() {
 define( 'MAT_GA_MEASUREMENT_ID', 'G-ENWMCYMSG2' );
 
 /**
+ * Move shared calculator numbers out of the page address before anything
+ * else in <head> (Google Analytics above all) can read it.
+ */
+function mat_shared_link_script() {
+	echo "<script>\n" . file_get_contents( MAT_DIR . '/assets/js/shared-link.js' ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the theme's own file.
+}
+add_action( 'wp_head', 'mat_shared_link_script', 0 );
+
+/**
  * Output GA4 / Search Console / AdSense snippets. Search Console and
  * AdSense only print once a value has been entered; GA4 falls back to the
  * site's own property. Logged-in editors aren't tracked, so their own
@@ -209,7 +218,10 @@ function mat_head_thirdparty() {
 			window.dataLayer = window.dataLayer || [];
 			function gtag(){dataLayer.push(arguments);}
 			gtag('js', new Date());
-			gtag('config', '<?php echo esc_js( $ga_id ); ?>');
+			gtag('config', '<?php echo esc_js( $ga_id ); ?>', {
+				page_location: window.matShared.location(),
+				page_referrer: window.matShared.referrer()
+			});
 		</script>
 		<?php
 	}

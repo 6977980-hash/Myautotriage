@@ -9,7 +9,10 @@
  * Money "in question" is only counted where the report itself shows an
  * amount: the comparables' negotiation adjustments (or the gap to the
  * visitor's own listings, never both), condition and other deductions, and
- * missing sales tax when a tax rate is given.
+ * missing sales tax when a tax rate is given and the state's rule requires
+ * tax for that kind of claim. The model rule itself covers only claims with
+ * your own insurer and binds nobody until a state adopts it, so anything
+ * that rests on it alone is something to ask for, not money in question.
  */
 (function () {
 	'use strict';
@@ -106,6 +109,8 @@
 			fail( r.error, r.field );
 			return;
 		}
+		var state = states[ document.getElementById( 'mat-tlv-state' ).value ];
+		var party = document.getElementById( 'mat-tlv-party' ).value;
 		var c = readComps();
 		if ( c.error ) {
 			fail( c.error, c.field );
@@ -149,7 +154,7 @@
 		} else if ( comps.length < 2 ) {
 			issues.push( {
 				title: 'Only one comparable car',
-				text: 'The NAIC model rule bases a cash settlement on two or more comparable cars (Section 8A(2)). Ask how the value was set from a single car.',
+				text: 'The NAIC model rule looks for two or more comparable cars, or two or more dealer quotes when there are none (Section 8A(2)). Ask how the value was set from a single car.',
 			} );
 			letterPoints.push( 'The valuation relies on only one comparable vehicle; I ask that it be based on at least two comparable vehicles available in my local market.' );
 		}
@@ -230,29 +235,48 @@
 			letterPoints.push( 'Please itemize the other deductions of ' + MAT.usd( v.other ) + ' and provide the evidence for each.' );
 		}
 
-		// Taxes and fees.
+		// Taxes and fees: owed only where the state's rule says so for this
+		// kind of claim (assets/js/data/total-loss-tax-fees.json).
+		var sameForThird = !! state && state.thirdParty === 'yes';
+		var taxOwed = !! state && ( party === 'own' ? state.taxRule === 'required' : party === 'other' && sameForThird && ( state.taxRule === 'required' || state.taxRule === 'policy' ) );
+		var feesOwed = !! state && state.feesRule === 'yes' && ( party === 'own' || ( party === 'other' && sameForThird ) );
+		var whyNot;
+		if ( ! state || ! party ) {
+			whyNot = 'Whether it is owed depends on your state and on whose insurer is paying. Choose both above to see. It is not counted in the total here.';
+		} else if ( state.taxRule === 'after_purchase' && ( party === 'own' || sameForThird ) ) {
+			whyNot = 'In ' + state.name + ' it is repaid after you buy a replacement, so keep the receipt. It is not counted in the total here.';
+		} else {
+			whyNot = 'We found no ' + state.name + ' rule that requires it on this kind of claim, so ask the insurer whether it pays it and why. It is not counted in the total here.';
+		}
 		var expectedTax = v.taxRate !== null ? acv * v.taxRate / 100 : null;
-		if ( expectedTax !== null && v.tax < expectedTax - 1 ) {
-			taxGap = expectedTax - v.tax;
-			issues.push( {
-				title: v.tax > 0 ? 'Sales tax looks short by ' + MAT.usd( taxGap ) : 'No sales tax included',
-				text: 'At ' + v.taxRate + '%, tax on ' + MAT.usd( acv ) + ' is ' + MAT.usd( expectedTax ) + '. The model rule includes all applicable taxes in a cash settlement (Section 8A(2)). Some states pay tax only once you buy a replacement, so check your state\'s rule.',
-				amount: taxGap,
-			} );
-			letterPoints.push( 'The settlement ' + ( v.tax > 0 ? 'under-states' : 'does not include' ) + ' the sales tax I will pay on a comparable vehicle (' + MAT.usd( expectedTax ) + ' at ' + v.taxRate + '%).' );
-		} else if ( v.tax === 0 && expectedTax === null ) {
-			issues.push( {
-				title: 'No sales tax included',
-				text: 'The model rule includes all applicable taxes in a cash settlement (Section 8A(2)). Enter your local tax rate above to see how much, and check whether your state pays it up front or after you buy a replacement.',
-			} );
-			letterPoints.push( 'The settlement does not include the sales tax I will pay on a comparable vehicle.' );
+		var taxShort = expectedTax !== null ? v.tax < expectedTax - 1 : v.tax === 0;
+		if ( taxShort && ! ( state && state.taxRule === 'none' ) ) {
+			var shortBy = expectedTax !== null ? expectedTax - v.tax : null;
+			var sums = expectedTax !== null ? 'At ' + v.taxRate + '%, tax on ' + MAT.usd( acv ) + ' is ' + MAT.usd( expectedTax ) + '. ' : '';
+			if ( taxOwed ) {
+				taxGap = shortBy || 0;
+				issues.push( {
+					title: v.tax > 0 ? 'Sales tax looks short by ' + MAT.usd( shortBy ) : 'No sales tax included',
+					text: sums + state.name + ' requires sales tax in this settlement.' + ( expectedTax === null ? ' Enter your local tax rate above to see how much.' : '' ),
+					amount: taxGap || null,
+				} );
+				letterPoints.push( 'The settlement ' + ( v.tax > 0 ? 'under-states' : 'does not include' ) + ' the sales tax on a comparable vehicle' + ( expectedTax !== null ? ' (' + MAT.usd( expectedTax ) + ' at ' + v.taxRate + '%)' : '' ) + ', which ' + state.name + ' requires.' );
+			} else {
+				issues.push( { title: 'Ask about sales tax', text: sums + whyNot } );
+				letterPoints.push( 'Please tell me whether this settlement includes sales tax on a comparable vehicle and, if not, the policy term or rule you rely on.' );
+			}
 		}
 		if ( v.fees === 0 ) {
-			issues.push( {
-				title: 'No title or registration fees included',
-				text: 'The model rule also includes license fees and other fees to transfer ownership of a comparable car (Section 8A(2)). Ask for your state\'s title and registration fees to be added.',
-			} );
-			letterPoints.push( 'The settlement does not include the title, registration and other fees to transfer ownership of a comparable vehicle.' );
+			if ( feesOwed ) {
+				issues.push( {
+					title: 'No title or registration fees included',
+					text: state.name + ' requires the fees to transfer a comparable car in this settlement. Ask for the title and registration fees to be added.',
+				} );
+				letterPoints.push( 'The settlement does not include the title, registration and other fees to transfer ownership of a comparable vehicle, which ' + state.name + ' requires.' );
+			} else {
+				issues.push( { title: 'Ask about title and registration fees', text: ! state || ! party ? whyNot : 'We found no ' + state.name + ' rule that requires them on this kind of claim, so ask whether the insurer pays them.' } );
+				letterPoints.push( 'Please tell me whether title, registration and transfer fees for a comparable vehicle are payable on this claim.' );
+			}
 		}
 
 		var inQuestion = valueGap + v.condition + v.other + taxGap;
@@ -284,11 +308,11 @@
 		}
 		html += '</tbody></table>';
 		if ( inQuestion > 0 ) {
-			html += '<p style="font-size:.9rem;">That is the most these points support. The insurer may justify some deductions, so treat it as your opening position' + ( v.fees === 0 ? ', and it does not yet include title and registration fees' : '' ) + '.</p>';
+			html += '<p style="font-size:.9rem;">That is the most these points support. The insurer may justify some deductions, so treat it as your opening position' + ( v.fees === 0 && feesOwed ? ', and it does not yet include title and registration fees' : '' ) + '.</p>';
 		}
 
 		// Said once, after the first mention of the model rule.
-		var stateNote = ' Your state\'s own rule may differ; see your state page.';
+		var stateNote = ' The model rule covers claims with your own insurer and applies only as far as your state adopted it; see your state page.';
 		var noted = false;
 		var withNote = function ( text ) {
 			if ( noted || text.indexOf( 'model rule' ) === -1 ) {
@@ -301,11 +325,12 @@
 		issues.forEach( function ( i ) {
 			html += '<li' + ( i.ok ? ' class="is-ok"' : '' ) + '><strong>' + MAT.escape( i.title ) + ( i.amount ? ' · ' + MAT.usd( i.amount ) : '' ) + '</strong><p>' + MAT.escape( withNote( i.text ) ) + '</p></li>';
 		} );
-		var state = states[ document.getElementById( 'mat-tlv-state' ).value ];
 		if ( state && state.tax ) {
 			html += '<li class="is-ok"><strong>Tax and fees in ' + MAT.escape( state.name ) + '</strong><p>' + MAT.escape( state.tax ) + '</p></li>';
 		}
-		html += '<li class="is-ok"><strong>Can\'t buy a comparable car for the amount paid?</strong><p>' + MAT.escape( withNote( 'Under the model rule, telling the insurer within 35 days of receiving the payment that you can\'t buy a comparable car for that amount should reopen the claim (Section 8A(2)(e)).' ) ) + '</p></li>';
+		if ( state && state.reopen && party === 'own' ) {
+			html += '<li class="is-ok"><strong>Can\'t buy a comparable car for the amount paid?</strong><p>' + MAT.escape( state.reopen ) + '</p></li>';
+		}
 		html += '</ul>';
 
 		if ( state && state.url ) {
@@ -318,7 +343,7 @@
 				sessionStorage.setItem( 'mat_tlv_narrative', letterPoints.join( ' ' ) );
 			} catch ( err ) { /* the letter just won't be prefilled */ }
 			html += '<p style="margin-bottom:0;"><a class="mat-btn mat-btn--primary" href="' + MAT.escape( letterUrl ) + '">Turn this into a counter-offer letter</a></p>';
-			html += '<p style="font-size:.85rem;">The letter asks for a value of ' + MAT.usd( fairAcv ) + ' plus tax and fees, and lists the points above.</p>';
+			html += '<p style="font-size:.85rem;">The letter asks for a value of ' + MAT.usd( fairAcv ) + ' plus any tax and fees owed, and lists the points above.</p>';
 		}
 		MAT.showResult( resultBox, html );
 	} );

@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MAT_VERSION', '1.0.45' );
+define( 'MAT_VERSION', '1.0.46' );
 define( 'MAT_DIR', get_template_directory() );
 define( 'MAT_URI', get_template_directory_uri() );
 
@@ -61,6 +61,7 @@ function mat_assets() {
 	wp_enqueue_script( 'mat-main', MAT_URI . '/assets/js/main.js', array(), MAT_VERSION, true );
 	// Shared validation/formatting helpers; tool templates list it as a dependency.
 	wp_register_script( 'mat-tools', MAT_URI . '/assets/js/tool-utils.js', array(), MAT_VERSION, true );
+	wp_register_script( 'mat-dates', MAT_URI . '/assets/js/claim-dates.js', array( 'mat-tools' ), MAT_VERSION, true );
 
 	// Per-page tool scripts are enqueued individually from each page template
 	// so a visitor reading a blog post never downloads calculator code they

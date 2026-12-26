@@ -52,7 +52,7 @@ $meta = mat_state_laws_meta();
 			</div>
 			<h2><?php esc_html_e( 'How to use these rules', 'myautotriage' ); ?></h2>
 			<p><?php esc_html_e( 'Deadlines usually run from the date the insurer receives your proof of loss, so send documents in writing and keep copies. If an insurer misses a deadline, a short written reminder that names the rule often gets things moving; if not, your state department of insurance takes complaints for free.', 'myautotriage' ); ?></p>
-			<p><?php esc_html_e( '"Total loss formula" states total a car when the repair cost plus its salvage value reaches the car\'s actual cash value. Percentage states use a fixed share of the car\'s value instead. Where state law sets no number, the insurer decides when repairs are uneconomical, and most insurers use the formula.', 'myautotriage' ); ?></p>
+			<p><?php esc_html_e( '"Total loss formula" states total a car when the repair cost plus its salvage value reaches the car\'s actual cash value. Percentage states use a fixed share of the car\'s value instead, often only to decide when it needs a salvage title. The accept-or-deny deadlines are for claims with your own insurer; many do not cover the other driver\'s insurer. Where state law sets no number, the insurer decides when repairs are uneconomical, and most insurers use the formula.', 'myautotriage' ); ?></p>
 		</div>
 
 		<?php mat_tool_disclaimer( __( 'State rules change and some apply only to certain claim types. Confirm anything important with your state department of insurance or a licensed attorney.', 'myautotriage' ), 'page' ); ?>

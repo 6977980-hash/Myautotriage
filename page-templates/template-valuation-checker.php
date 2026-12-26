@@ -20,6 +20,10 @@ foreach ( mat_state_laws() as $mat_tlv_state ) {
 	$mat_tlv_states[ $mat_tlv_state['code'] ] = array(
 		'name' => $mat_tlv_state['name'],
 		'url'  => $mat_tlv_hub ? mat_state_url( $mat_tlv_state ) : '',
+		'taxRule'    => ! empty( $mat_tlv_state['tax_fees'] ) ? $mat_tlv_state['tax_fees']['tax'] : '',
+		'feesRule'   => ! empty( $mat_tlv_state['tax_fees'] ) ? $mat_tlv_state['tax_fees']['fees'] : '',
+		'thirdParty' => ! empty( $mat_tlv_state['tax_fees'] ) ? $mat_tlv_state['tax_fees']['third_party'] : '',
+		'reopen'     => ! empty( $mat_tlv_state['tax_fees']['reopen'] ) ? $mat_tlv_state['tax_fees']['reopen'] : '',
 		'tax'  => ! empty( $mat_tlv_state['tax_fees'] ) ? trim( $mat_tlv_state['tax_fees']['note'] . ( $mat_tlv_state['tax_fees']['citation'] ? ' (' . $mat_tlv_state['tax_fees']['citation'] . ')' : '' ) ) : '',
 	);
 }
@@ -79,6 +83,15 @@ foreach ( mat_state_laws() as $mat_tlv_state ) {
 					<input type="number" id="mat-tlv-taxrate" min="0" max="15" step="0.001" placeholder="e.g. 7.25">
 					<span class="mat-field__hint"><?php esc_html_e( 'Lets us estimate the tax a replacement car would cost you.', 'myautotriage' ); ?></span>
 				</div>
+			</div>
+			<div class="mat-field">
+				<label for="mat-tlv-party"><?php esc_html_e( 'Whose insurer made the offer?', 'myautotriage' ); ?></label>
+				<select id="mat-tlv-party">
+					<option value=""><?php esc_html_e( 'Choose one', 'myautotriage' ); ?></option>
+					<option value="own"><?php esc_html_e( 'My own insurer', 'myautotriage' ); ?></option>
+					<option value="other"><?php esc_html_e( 'The other driver\'s insurer', 'myautotriage' ); ?></option>
+				</select>
+				<span class="mat-field__hint"><?php esc_html_e( 'With your state, this decides whether tax and fees are owed or only worth asking for.', 'myautotriage' ); ?></span>
 			</div>
 			<div class="mat-field-row">
 				<div class="mat-field">
@@ -166,13 +179,13 @@ foreach ( mat_state_laws() as $mat_tlv_state ) {
 
 		<div class="mat-page__content">
 			<?php the_content(); ?>
-			<h2><?php esc_html_e( 'What the rule says a total loss payment should cover', 'myautotriage' ); ?></h2>
-			<p><?php esc_html_e( 'The NAIC Unfair Property/Casualty Claims Settlement Practices Model Regulation, which many state total loss rules follow, says a cash settlement for a totaled car should be based on the actual cost to buy a comparable car, less your deductible, including all applicable taxes, license fees and other fees to transfer ownership (Section 8A(2)).', 'myautotriage' ); ?></p>
+			<h2><?php esc_html_e( 'What the model rule says a total loss payment should cover', 'myautotriage' ); ?></h2>
+			<p><?php esc_html_e( 'The NAIC Unfair Property/Casualty Claims Settlement Practices Model Regulation, which many state total loss rules follow, covers claims with your own insurer. It is a template: it binds an insurer only where your state adopted it, and states changed parts of it. It says a cash settlement for a totaled car should be based on the actual cost to buy a comparable car, less your deductible, including all applicable taxes, license fees and other fees to transfer ownership (Section 8A(2)).', 'myautotriage' ); ?></p>
 			<ul>
 				<li><?php esc_html_e( 'Comparable means the same make, a similar body style, similar options and mileage, in as good or better condition.', 'myautotriage' ); ?></li>
 				<li><?php esc_html_e( 'The cost can come from two or more comparable cars in your local market area, available now or in the last 90 days, or from nearby areas only when none are available locally.', 'myautotriage' ); ?></li>
 				<li><?php esc_html_e( 'Any deduction, including for condition, must be "measurable, discernible, itemized and specified as to dollar amount", and the basis for the settlement must be fully explained to you (Section 8A(3)).', 'myautotriage' ); ?></li>
-				<li><?php esc_html_e( 'If you tell the insurer within 35 days of receiving the payment that you can\'t buy a comparable car for that amount, it must reopen the claim (Section 8A(2)(e)), unless it already showed you a specific comparable car, with its VIN, that you could have bought for the value it set.', 'myautotriage' ); ?></li>
+				<li><?php esc_html_e( 'If you tell the insurer within 35 days of receiving the payment that you can\'t buy a comparable car for that amount, the model has it reopen the claim (Section 8A(2)(e)), unless it already showed you a specific comparable car, with its VIN, that you could have bought for the value it set. We have confirmed this only for California so far (Cal. Code Regs. tit. 10, § 2695.8(c)); ask your state regulator elsewhere.', 'myautotriage' ); ?></li>
 			</ul>
 			<h2><?php esc_html_e( 'The adjustments people most often dispute', 'myautotriage' ); ?></h2>
 			<p><?php esc_html_e( 'Projected sold or typical negotiation adjustments lower each comparable\'s advertised price to what the software predicts it would sell for. Class actions in several states challenge these adjustments; some courts have dismissed similar cases, and none of that changes your own claim automatically. You can still ask the insurer for the data behind each adjustment and point out that you would have to pay the advertised price to replace your car.', 'myautotriage' ); ?></p>
