@@ -28,11 +28,6 @@
 		minor: { label: 'Minor damage to structure and panels', value: 0.25 },
 		none: { label: 'No structural damage or replaced panels', value: 0 },
 	};
-	// Old share links used "cosmetic" for the bottom row.
-	DAMAGE_MULTIPLIERS.cosmetic = DAMAGE_MULTIPLIERS.none;
-	if ( window.history && window.history.replaceState && /[?&]dv-damage=cosmetic(&|$)/.test( window.location.search ) ) {
-		window.history.replaceState( null, '', window.location.search.replace( 'dv-damage=cosmetic', 'dv-damage=none' ) + window.location.hash );
-	}
 
 	function mileageMultiplier( miles ) {
 		if ( miles < 20000 ) return 1.0;
