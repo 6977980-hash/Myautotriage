@@ -191,7 +191,7 @@
 		var list = $( 'mat-diary-list' );
 		var html = '';
 		sortedEntries().forEach( function ( e ) {
-			html += '<li class="mat-diary-item" data-id="' + e.id + '">';
+			html += '<li class="mat-diary-item" data-id="' + MAT.escape( String( e.id ) ) + '">';
 			html += '<p class="mat-diary-item__meta"><span>' + fmt( parseDate( e.date ) ) + '</span> · ' + MAT.escape( TYPES[ e.type ] || e.type ) + '</p>';
 			if ( e.summary ) {
 				html += '<p class="mat-diary-item__text">' + MAT.escape( e.summary ) + '</p>';
@@ -199,7 +199,7 @@
 			if ( e.promise ) {
 				html += '<p class="mat-diary-item__promise">Promised: ' + MAT.escape( e.promise ) + ( e.due ? ' by ' + fmt( parseDate( e.due ) ) : '' ) + '</p>';
 			}
-			html += '<button type="button" class="mat-diary-item__delete" data-delete="' + e.id + '" aria-label="Delete this entry">Delete</button>';
+			html += '<button type="button" class="mat-diary-item__delete" data-delete="' + MAT.escape( String( e.id ) ) + '" aria-label="Delete this entry">Delete</button>';
 			html += '</li>';
 		} );
 		list.innerHTML = html;
@@ -209,6 +209,7 @@
 	function render() {
 		renderList();
 		renderAlerts();
+		closePacket();
 	}
 
 	function timelineText() {
@@ -246,6 +247,122 @@
 		return lines.join( '\n' );
 	}
 
+	// ---- Evidence packet -------------------------------------------------
+
+	/** Table rows from [ label, text ] pairs; empty ones are left out. */
+	function rows( pairs ) {
+		return pairs.filter( function ( p ) { return p[1]; } ).map( function ( p ) {
+			return '<tr><th scope="row">' + MAT.escape( p[0] ) + '</th><td>' + MAT.escape( p[1] ) + '</td></tr>';
+		} ).join( '' );
+	}
+
+	function table( html ) {
+		return '<div class="mat-table-wrap"><table class="mat-table">' + html + '</table></div>';
+	}
+
+	function longDay( t ) {
+		return MAT.longDate( new Date( t ).toISOString().slice( 0, 10 ) );
+	}
+
+	function dateText( value ) {
+		var t = parseDate( value );
+		return t === null ? '' : longDay( t );
+	}
+
+	/** What the log shows for a deadline. It never says the insurer broke a rule. */
+	function deadlineStatus( due, types ) {
+		var reported = parseDate( store.claim.reported );
+		var hit = sortedEntries().filter( function ( e ) {
+			return types.indexOf( e.type ) !== -1 && ( reported === null || parseDate( e.date ) >= reported );
+		} )[0];
+		if ( hit ) {
+			var at = parseDate( hit.date );
+			var late = Math.round( ( at - due ) / DAY );
+			return 'Logged ' + longDay( at ) + ( late > 0 ? ', ' + late + ( late === 1 ? ' day' : ' days' ) + ' after that date' : '' );
+		}
+		return due < today() ? 'Nothing logged by ' + longDay( today() ) : 'Not due yet';
+	}
+
+	/**
+	 * The record as a document to print: claim details, numbered timeline,
+	 * promises, the state's deadlines and what to attach. Notes to self stay
+	 * out unless the visitor asks for them.
+	 */
+	function packetHtml( audience, withNotes ) {
+		var c = store.claim;
+		var s = states[ c.state ];
+		var party = c.party || 'own';
+		var entries = sortedEntries().filter( function ( e ) { return withNotes || e.type !== 'note'; } );
+		var to = audience === 'regulator' ? ( s ? s.regulator : 'State insurance department' ) : ( c.insurer || 'Insurance company' );
+		var html = '<h2>Claim record' + ( c.claimno ? ': claim ' + MAT.escape( c.claimno ) : '' ) + '</h2>';
+
+		html += table( rows( [
+			[ 'Prepared for', to ],
+			[ 'Prepared on', longDay( today() ) ],
+			[ 'Insurance company', c.insurer ],
+			[ 'Claim number', c.claimno ],
+			[ 'Adjuster', c.adjuster ],
+			[ 'Claim made with', party === 'other' ? 'The other driver\'s insurer' : 'My own insurer' ],
+			[ 'State', s ? s.name : '' ],
+			[ 'Date of the accident', dateText( c.loss ) ],
+			[ 'Claim reported', dateText( c.reported ) ],
+			[ 'Insurer received proof of loss', dateText( c.pol ) ],
+		] ) );
+
+		html += '<h3>Timeline</h3>' + table( '<thead><tr><th scope="col">No.</th><th scope="col">Date</th><th scope="col">What happened</th></tr></thead><tbody>' + entries.map( function ( e, i ) {
+			return '<tr><td>' + ( i + 1 ) + '</td><td>' + MAT.escape( dateText( e.date ) ) + '</td><td><strong>' + MAT.escape( TYPES[ e.type ] || 'Entry' ) + '.</strong>' + ( e.summary ? ' ' + MAT.escape( e.summary ) : '' ) + '</td></tr>';
+		} ).join( '' ) + '</tbody>' );
+
+		var promises = entries.map( function ( e, i ) {
+			var due = parseDate( e.due );
+			if ( ! e.promise ) {
+				return '';
+			}
+			var later = null;
+			entries.forEach( function ( o, j ) {
+				if ( later === null && j > i && o.type !== 'sent' && o.type !== 'docs' && o.type !== 'note' ) {
+					later = j;
+				}
+			} );
+			return '<tr><td>' + ( i + 1 ) + '</td><td>' + MAT.escape( e.promise ) + '</td><td>' + ( due === null ? 'No date given' : MAT.escape( longDay( due ) ) ) + '</td><td>' + ( later === null ? ( due !== null && due >= today() ? 'Not due yet' : 'Nothing from the insurer logged since' ) : 'See no. ' + ( later + 1 ) ) + '</td></tr>';
+		} ).join( '' );
+		if ( promises ) {
+			html += '<h3>What was promised</h3>' + table( '<thead><tr><th scope="col">No.</th><th scope="col">Promise</th><th scope="col">Promised by</th><th scope="col">What came next</th></tr></thead><tbody>' + promises + '</tbody>' );
+		}
+
+		if ( s && s.acknowledge && ! dates.scope( s, party ) ) {
+			var given = { notice: parseDate( c.reported ), proof: parseDate( c.pol ) };
+			var steps = [
+				[ 'acknowledge', 'Acknowledge the claim', [ 'received', 'inspection', 'offer', 'payment', 'denial' ] ],
+				[ 'decide', 'Accept or deny the claim', [ 'offer', 'payment', 'denial' ] ],
+				[ 'pay', 'Pay the claim', [ 'payment' ] ],
+			];
+			var badDates = given.proof !== null && given.notice !== null && given.proof < given.notice;
+			var due = badDates ? '' : steps.map( function ( step ) {
+				var r = dates.due( s, step[0], given, party );
+				return r.due ? '<tr><td>' + step[1] + '</td><td>' + MAT.escape( r.text ) + '</td><td>' + MAT.escape( longDay( r.due ) ) + '</td><td>' + MAT.escape( deadlineStatus( r.due, step[2] ) ) + '</td></tr>' : '';
+			} ).join( '' );
+			if ( due ) {
+				html += '<h3>Claim deadlines in ' + MAT.escape( s.name ) + '</h3>' + table( '<thead><tr><th scope="col">Step</th><th scope="col">Rule</th><th scope="col">Date worked out</th><th scope="col">In this log</th></tr></thead><tbody>' + due + '</tbody>' );
+				html += '<p class="mat-diary-packet__small">Law: ' + MAT.escape( s.citation || '' ) + '. Dates are worked out from the dates above. The rule can give the insurer more time in some cases.</p>';
+			}
+		}
+
+		var attach = entries.map( function ( e, i ) {
+			return [ 'docs', 'offer', 'denial', 'payment', 'inspection' ].indexOf( e.type ) !== -1 ? '<li>No. ' + ( i + 1 ) + ', ' + MAT.escape( dateText( e.date ) ) + ': ' + MAT.escape( TYPES[ e.type ] ) + '</li>' : '';
+		} ).join( '' );
+		if ( attach ) {
+			html += '<h3>Copies to attach</h3><ul class="mat-diary-packet__attach">' + attach + '</ul>';
+		}
+		html += '<p class="mat-diary-packet__small">This is my own record of the claim, written from my log.</p>';
+		html += '<p class="mat-diary-packet__sign">Name: <span></span> Signature: <span></span> Date: <span></span></p>';
+		return html;
+	}
+
+	function renderPacket() {
+		$( 'mat-diary-packet' ).innerHTML = packetHtml( $( 'mat-diary-packet-for' ).value, $( 'mat-diary-packet-notes' ).checked );
+	}
+
 	function status( msg ) {
 		$( 'mat-diary-status' ).textContent = msg;
 	}
@@ -262,6 +379,7 @@
 			store.claim[ f ] = el.value.trim();
 			save();
 			renderAlerts();
+			closePacket();
 		} );
 	} );
 	CLAIM_FIELDS.forEach( function ( f ) {
@@ -341,6 +459,39 @@
 		} else {
 			selectIt();
 		}
+	} );
+
+	// Any change to the diary closes the preview, so it is never out of date.
+	function closePacket() {
+		$( 'mat-diary-packet-wrap' ).hidden = true;
+		$( 'mat-diary-packet-open' ).setAttribute( 'aria-expanded', 'false' );
+	}
+	$( 'mat-diary-packet-open' ).addEventListener( 'click', function () {
+		if ( ! store.entries.length ) {
+			closePacket();
+			status( 'Add at least one entry first: the packet is made from your timeline.' );
+			return;
+		}
+		renderPacket();
+		status( '' );
+		$( 'mat-diary-packet-wrap' ).hidden = false;
+		this.setAttribute( 'aria-expanded', 'true' );
+		$( 'mat-diary-packet-title' ).focus();
+	} );
+	$( 'mat-diary-packet-for' ).addEventListener( 'change', renderPacket );
+	$( 'mat-diary-packet-notes' ).addEventListener( 'change', renderPacket );
+	$( 'mat-diary-packet-print' ).addEventListener( 'click', function () {
+		renderPacket();
+		// Browsers offer the page title as the PDF's file name.
+		var title = document.title;
+		document.title = 'claim-record' + ( store.claim.claimno ? '-' + store.claim.claimno.replace( /[^a-z0-9-]+/gi, '' ) : '' ) + '-' + new Date( today() ).toISOString().slice( 0, 10 );
+		document.body.classList.add( 'mat-print-packet' );
+		window.addEventListener( 'afterprint', function done() {
+			window.removeEventListener( 'afterprint', done );
+			document.body.classList.remove( 'mat-print-packet' );
+			document.title = title;
+		} );
+		window.print();
 	} );
 
 	$( 'mat-diary-complaint' ).addEventListener( 'click', function () {

@@ -126,7 +126,7 @@ function mat_get_meta_description() {
 }
 
 /**
- * Add " | MyAutoTriage" only when the whole title still fits in about 65
+ * Add " | MyAutoTriage" only when the whole title still fits in about 60
  * characters, the most a search result shows. Long titles keep their words
  * and drop the brand instead (state and adjuster pages already do this).
  */
@@ -136,7 +136,21 @@ function mat_brand_title( $title ) {
 	$full  = $title . ' | ' . $name;
 	$plain = html_entity_decode( $full, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$len   = function_exists( 'mb_strlen' ) ? mb_strlen( $plain ) : strlen( $plain );
-	return $len <= 65 ? $full : $title;
+	return $len <= 60 ? $full : $title;
+}
+
+/**
+ * Search titles for guides whose headline is too long for a search result.
+ * The headline on the page stays as written.
+ */
+function mat_short_post_titles() {
+	return array(
+		'gap-insurance-total-loss-still-owe-money'  => __( 'GAP Insurance After a Total Loss: Will You Still Owe Money?', 'myautotriage' ),
+		'how-to-negotiate-insurance-adjuster'       => __( 'How to Negotiate With an Insurance Adjuster Without a Lawyer', 'myautotriage' ),
+		'small-claims-court-vs-insurance-claim'     => __( 'Small Claims Court vs. Your Insurance Company: Which to Use?', 'myautotriage' ),
+		'totaled-car-payout-too-low-negotiate'      => __( 'Totaled Car Payout Too Low? How to Negotiate a Fair Offer', 'myautotriage' ),
+		'what-to-do-after-a-car-accident-checklist' => __( 'What to Do After a Car Accident: Step-by-Step Checklist', 'myautotriage' ),
+	);
 }
 
 /**
@@ -162,13 +176,17 @@ function mat_get_seo_title() {
 		if ( $custom ) {
 			return mat_brand_title( $custom );
 		}
+		$short = mat_short_post_titles();
+		if ( 'post' === $post->post_type && isset( $short[ $post->post_name ] ) ) {
+			return mat_brand_title( $short[ $post->post_name ] );
+		}
 		$state = mat_current_state( $post );
 		if ( $state ) {
 			// Long state names would push the site name past what search results show.
 			return mat_state_seo_title( $state );
 		}
 		if ( MAT_STATE_HUB_SLUG === $post->post_name ) {
-			return __( 'Car Insurance Claim Laws by State: Deadlines & Total Loss Rules', 'myautotriage' );
+			return __( 'Car Insurance Claim Laws by State: Deadlines & Total Loss', 'myautotriage' );
 		}
 		$adjuster = mat_current_adjuster_phrase( $post );
 		if ( $adjuster ) {
@@ -182,7 +200,7 @@ function mat_get_seo_title() {
 			return mat_brand_title( __( 'Car Insurance Company Complaint Ratings by State Regulators', 'myautotriage' ) );
 		}
 		if ( MAT_ADJUSTER_HUB_SLUG === $post->post_name && ! $post->post_parent ) {
-			return mat_brand_title( __( 'What the Insurance Adjuster Said, Decoded: Phrases and Replies', 'myautotriage' ) );
+			return mat_brand_title( __( 'What the Insurance Adjuster Said: Phrases and Replies', 'myautotriage' ) );
 		}
 		$guide = mat_current_reference_guide( $post );
 		if ( $guide ) {
@@ -256,14 +274,19 @@ function mat_head_seo() {
 	echo "\n<!-- MyAutoTriage SEO -->\n";
 	echo '<title>' . esc_html( $title ) . "</title>\n";
 	echo '<meta name="description" content="' . esc_attr( $description ) . "\" />\n";
-	echo '<link rel="canonical" href="' . esc_url( $canonical ) . "\" />\n";
+	// A missing page has no address of its own to point search engines to.
+	if ( ! is_404() ) {
+		echo '<link rel="canonical" href="' . esc_url( $canonical ) . "\" />\n";
+	}
 
 	// Open Graph
 	echo '<meta property="og:locale" content="' . esc_attr( get_locale() ) . "\" />\n";
 	echo '<meta property="og:type" content="' . esc_attr( is_singular( 'post' ) ? 'article' : 'website' ) . "\" />\n";
 	echo '<meta property="og:title" content="' . esc_attr( $title ) . "\" />\n";
 	echo '<meta property="og:description" content="' . esc_attr( $description ) . "\" />\n";
-	echo '<meta property="og:url" content="' . esc_url( $canonical ) . "\" />\n";
+	if ( ! is_404() ) {
+		echo '<meta property="og:url" content="' . esc_url( $canonical ) . "\" />\n";
+	}
 	echo '<meta property="og:site_name" content="' . esc_attr( $site_name ) . "\" />\n";
 
 	$share_image = mat_get_share_image_url();

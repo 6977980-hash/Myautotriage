@@ -179,6 +179,7 @@ function mat_get_tool_extras() {
 			),
 			'next' => array(
 				array( 'slug' => 'deductible-vs-premium-calculator', 'label' => __( 'Thinking about a claim instead? Compare deductible vs. premium increase', 'myautotriage' ) ),
+				array( 'slug' => 'should-i-file-a-claim-minor-accident', 'label' => __( 'Read: should you file a claim for a minor accident?', 'myautotriage' ) ),
 				array( 'slug' => 'gap-insurance-shortfall-calculator', 'label' => __( 'Car totaled? Check what you still owe on the loan', 'myautotriage' ) ),
 				array( 'slug' => 'car-insurance-claim-laws', 'label' => __( 'Car insurance claim laws in your state', 'myautotriage' ) ),
 			),
@@ -201,6 +202,7 @@ function mat_get_tool_extras() {
 				array( 'slug' => 'how-long-insurance-company-must-pay-claim', 'label' => __( 'Read: how long does an insurance company have to pay your claim?', 'myautotriage' ) ),
 				array( 'slug' => 'demand-letter-generator', 'label' => __( 'Insurer missed a deadline? Send a demand letter', 'myautotriage' ) ),
 				array( 'slug' => 'appeal-letter-generator', 'label' => __( 'Claim denied? Write an appeal letter', 'myautotriage' ) ),
+				array( 'slug' => 'car-insurance-claim-denied-what-to-do', 'label' => __( 'Read: car insurance claim denied? Here is what to do', 'myautotriage' ) ),
 				array( 'slug' => 'car-accident-lawsuit-deadline-calculator', 'label' => __( 'Work out the last day to sue after your accident', 'myautotriage' ) ),
 				array( 'slug' => 'insurance-late-payment-interest-calculator', 'label' => __( 'Paid late? Calculate the interest owed', 'myautotriage' ) ),
 				array( 'slug' => 'demand-letter-generator', 'query' => array( 'type' => 'doi-complaint' ), 'label' => __( 'Draft a complaint to your state department of insurance', 'myautotriage' ) ),
@@ -236,6 +238,7 @@ function mat_get_tool_extras() {
 			'next' => array(
 				array( 'slug' => 'car-insurance-claim-laws', 'label' => __( 'Fault rule and claim laws for every state, with citations', 'myautotriage' ) ),
 				array( 'slug' => 'appeal-letter-generator', 'label' => __( 'Dispute the insurer\'s fault decision with an appeal letter', 'myautotriage' ) ),
+				array( 'slug' => 'no-injury-demand-letter-generator', 'label' => __( 'Nobody hurt? Send a no-injury demand letter', 'myautotriage' ) ),
 				array( 'slug' => 'car-accident-lawsuit-deadline-calculator', 'label' => __( 'Check the deadline to sue', 'myautotriage' ) ),
 			),
 		),
@@ -264,6 +267,8 @@ function mat_get_tool_extras() {
 			'next' => array(
 				array( 'slug' => 'property-damage-demand-letter-generator', 'label' => __( 'Claim it in a property damage demand letter', 'myautotriage' ) ),
 				array( 'slug' => 'diminished-value-calculator', 'label' => __( 'Also check your car\'s diminished value', 'myautotriage' ) ),
+				array( 'slug' => 'diminished-value-demand-letter-generator', 'label' => __( 'Repaired, but worth less? Send a diminished value demand letter', 'myautotriage' ) ),
+				array( 'slug' => 'no-injury-demand-letter-generator', 'label' => __( 'Nobody hurt? Send a no-injury demand letter', 'myautotriage' ) ),
 				array( 'slug' => 'car-insurance-claim-laws', 'label' => __( 'Your state\'s claim deadlines and small claims limit', 'myautotriage' ) ),
 			),
 		),
@@ -286,6 +291,8 @@ function mat_get_tool_extras() {
 			'next' => array(
 				array( 'slug' => 'comparative-fault-calculator', 'label' => __( 'Check your state\'s fault rule and payout', 'myautotriage' ) ),
 				array( 'slug' => 'property-damage-demand-letter-generator', 'label' => __( 'Claim the deductible directly from the at-fault insurer', 'myautotriage' ) ),
+				array( 'slug' => 'no-injury-demand-letter-generator', 'label' => __( 'Nobody hurt? Send a no-injury demand letter', 'myautotriage' ) ),
+				array( 'slug' => 'should-i-file-a-claim-minor-accident', 'label' => __( 'Read: should you file a claim for a minor accident?', 'myautotriage' ) ),
 				array( 'slug' => 'car-accident-lawsuit-deadline-calculator', 'label' => __( 'Check the deadline to sue for property damage', 'myautotriage' ) ),
 			),
 		),
@@ -296,12 +303,15 @@ function mat_get_tool_extras() {
 				array( 'slug' => 'claim-diary', 'label' => __( 'Log the call in a claim diary', 'myautotriage' ) ),
 				array( 'slug' => 'comparative-fault-calculator', 'label' => __( 'See how a share of fault changes your payout', 'myautotriage' ) ),
 				array( 'slug' => 'claim-triage', 'label' => __( 'Not sure what to do next? Use the claim triage', 'myautotriage' ) ),
+				array( 'slug' => 'should-i-file-a-claim-minor-accident', 'label' => __( 'Read: should you file a claim for a minor accident?', 'myautotriage' ) ),
 			),
 		),
 
 		'claim-diary' => array(
 			'next' => array(
 				array( 'slug' => 'claim-payment-deadline-by-state', 'label' => __( 'Claim deadlines by state, with citations', 'myautotriage' ) ),
+				array( 'slug' => 'how-long-insurance-company-must-pay-claim', 'label' => __( 'Read: how long does an insurance company have to pay your claim?', 'myautotriage' ) ),
+				array( 'slug' => 'car-insurance-claim-denied-what-to-do', 'label' => __( 'Read: car insurance claim denied? Here is what to do', 'myautotriage' ) ),
 				array( 'slug' => 'demand-letter-generator', 'query' => array( 'type' => 'doi-complaint' ), 'label' => __( 'Draft a complaint to your state department of insurance', 'myautotriage' ) ),
 				array( 'slug' => 'insurance-late-payment-interest-calculator', 'label' => __( 'Paid late? Calculate the interest owed', 'myautotriage' ) ),
 				array( 'slug' => 'what-the-adjuster-said', 'label' => __( 'What the adjuster said, decoded', 'myautotriage' ) ),
@@ -341,6 +351,7 @@ function mat_get_tool_extras() {
 			),
 			'next' => array(
 				array( 'slug' => 'claim-payment-deadline-by-state', 'label' => __( 'Work out when your claim payment was due', 'myautotriage' ) ),
+				array( 'slug' => 'how-long-insurance-company-must-pay-claim', 'label' => __( 'Read: how long does an insurance company have to pay your claim?', 'myautotriage' ) ),
 				array( 'slug' => 'demand-letter-generator', 'query' => array( 'type' => 'doi-complaint' ), 'label' => __( 'Draft a complaint to your state department of insurance', 'myautotriage' ) ),
 				array( 'slug' => 'car-insurance-claim-laws', 'label' => __( 'Claim laws by state, with citations', 'myautotriage' ) ),
 			),
@@ -360,6 +371,8 @@ function mat_get_tool_extras() {
 			'next' => array(
 				array( 'slug' => 'how-to-negotiate-insurance-adjuster', 'label' => __( 'Read: how to negotiate with an insurance adjuster', 'myautotriage' ) ),
 				array( 'slug' => 'small-claims-court-vs-insurance-claim', 'label' => __( 'Read: small claims court vs. your insurance company', 'myautotriage' ) ),
+				array( 'slug' => 'diminished-value-demand-letter-generator', 'label' => __( 'Repaired, but worth less? Send a diminished value demand letter', 'myautotriage' ) ),
+				array( 'slug' => 'no-injury-demand-letter-generator', 'label' => __( 'Nobody hurt? Send a no-injury demand letter', 'myautotriage' ) ),
 				array( 'slug' => 'demand-letter-generator', 'query' => array( 'type' => 'doi-complaint' ), 'label' => __( 'No answer? Draft a complaint to your state department of insurance', 'myautotriage' ) ),
 			),
 		),
@@ -446,6 +459,7 @@ function mat_url_for_slug( $slug ) {
  */
 function mat_tool_extras( $slug ) {
 	mat_outcomes_cta();
+	mat_tool_facts_block( $slug );
 	$extras = mat_get_tool_extras();
 	$key    = mat_tool_extras_key( $slug );
 	if ( empty( $extras[ $key ] ) ) {
@@ -503,7 +517,7 @@ function mat_claim_deadline_table() {
 
 	echo '<section class="mat-page__content">';
 	echo '<h2>' . esc_html__( 'Claim deadlines by state', 'myautotriage' ) . '</h2>';
-	echo '<p>' . esc_html__( 'These deadlines are written for claims with your own insurer. In Texas, Missouri and Colorado we have confirmed they do not cover a claim against the other driver\'s insurer; elsewhere, check before relying on them for one.', 'myautotriage' ) . '</p>';
+	echo '<p>' . esc_html__( 'These deadlines are written for claims with your own insurer. Some of them also bind the other driver\'s insurer and some don\'t: each state\'s page says what we have confirmed.', 'myautotriage' ) . '</p>';
 	echo '<div class="mat-table-wrap"><table class="mat-table">';
 	echo '<thead><tr><th scope="col">' . esc_html__( 'State', 'myautotriage' ) . '</th><th scope="col">' . esc_html__( 'Acknowledge your claim', 'myautotriage' ) . '</th><th scope="col">' . esc_html__( 'Accept or deny', 'myautotriage' ) . '</th><th scope="col">' . esc_html__( 'Pay after settlement', 'myautotriage' ) . '</th></tr></thead><tbody>';
 	$hub_exists = (bool) get_page_by_path( MAT_STATE_HUB_SLUG );
@@ -582,6 +596,28 @@ function mat_category_extras() {
 			'tools' => array( 'claim-payment-deadline-by-state', 'insurance-late-payment-interest-calculator', 'claim-diary' ),
 		),
 	);
+}
+
+/**
+ * Links to the guide topics, so every category page can be reached from the
+ * guides page and from the other topics.
+ */
+function mat_topic_links() {
+	$current = is_category() ? get_queried_object_id() : 0;
+	$links   = array();
+	foreach ( get_categories( array( 'hide_empty' => true ) ) as $term ) {
+		if ( (int) $term->term_id === (int) $current || ! isset( mat_category_intros()[ $term->slug ] ) ) {
+			continue;
+		}
+		$links[] = '<li><a href="' . esc_url( get_category_link( $term ) ) . '">' . esc_html( $term->name ) . '</a></li>';
+	}
+	if ( ! $links ) {
+		return;
+	}
+	$heading = $current ? __( 'Other guide topics', 'myautotriage' ) : __( 'Guides by topic', 'myautotriage' );
+	echo '<section class="mat-page__content mat-next-steps" aria-label="' . esc_attr( $heading ) . '">';
+	echo '<h2>' . esc_html( $heading ) . '</h2><ul>' . implode( '', $links ) . '</ul>'; // phpcs:ignore -- escaped above
+	echo '</section>';
 }
 
 /**

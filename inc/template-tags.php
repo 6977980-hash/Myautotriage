@@ -153,7 +153,7 @@ function mat_get_tools_registry() {
 			'excerpt' => __( 'Adjuster wants to record your statement? See whether you have to, how to prepare and what not to say.', 'myautotriage' ),
 			'slug'    => 'recorded-statement-checklist',
 			'meta'    => __( 'Insurance adjuster asking for a recorded statement? Find out whether you have to give one, a checklist to prepare, what not to say, and a message to send.', 'myautotriage' ),
-			'seo_title' => __( 'Recorded Statement to Insurance: Checklist and What Not to Say', 'myautotriage' ),
+			'seo_title' => __( 'Recorded Statement to Insurance: Checklist, What Not to Say', 'myautotriage' ),
 		),
 		array(
 			'title'   => __( 'Diminished Value (17c) Calculator', 'myautotriage' ),
@@ -223,7 +223,7 @@ function mat_get_tools_registry() {
 			'excerpt' => __( 'Check the comparables, adjustments, tax and fees in your total loss valuation report and see how much is in question.', 'myautotriage' ),
 			'slug'    => 'total-loss-valuation-checker',
 			'meta'    => __( 'Total loss offer too low? Check your CCC, Mitchell or Audatex report for distant comparables, condition deductions and missing tax and fees, then counter.', 'myautotriage' ),
-			'seo_title' => __( 'Total Loss Valuation Checker: Is Your Totaled Car Offer Too Low?', 'myautotriage' ),
+			'seo_title' => __( 'Total Loss Valuation Checker: Is Your Offer Too Low?', 'myautotriage' ),
 		),
 		array(
 			'title'   => __( 'Late Claim Payment Interest Calculator', 'myautotriage' ),
