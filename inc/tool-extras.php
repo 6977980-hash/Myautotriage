@@ -76,11 +76,11 @@ function mat_get_tool_extras() {
 			'faqs' => array(
 				array(
 					'question' => __( 'How do I know if my car is totaled?', 'myautotriage' ),
-					'answer'   => __( 'Compare the repair estimate with the car\'s actual cash value (what it was worth just before the crash). In a percentage state, compare the repair cost with that share of the value, for example 75%; some laws need it to be exceeded, not just reached. In a Total Loss Formula state, add the salvage value to the repair cost and compare the total with the value. Enter the three numbers above to see the result for your state.', 'myautotriage' ),
+					'answer'   => __( 'Compare the repair estimate with the car\'s actual cash value (what it was worth just before the crash). In a percentage state, compare the repair cost with that share of the value, for example 75%; some laws need it to be exceeded, not just reached, and many decide only when the car needs a salvage title. The insurer can also total a car below that line. In a Total Loss Formula state, add the salvage value to the repair cost and compare the total with the value. Enter the three numbers above to see the result for your state.', 'myautotriage' ),
 				),
 				array(
 					'question' => __( 'How much will insurance pay for my totaled car?', 'myautotriage' ),
-					'answer'   => __( 'The payout is the car\'s actual cash value, minus your deductible, plus sales tax and fees in states that require them, minus the salvage value if you keep the car. This calculator tells you whether the car should be totaled; to check the value the insurer used, run its valuation report through the total loss valuation checker.', 'myautotriage' ),
+					'answer'   => __( 'The payout is the car\'s actual cash value, minus your deductible, plus sales tax and fees in states that require them, minus the salvage value if you keep the car. This calculator compares your numbers with your state\'s rule and with the test most insurers use; to check the value the insurer used, run its valuation report through the total loss valuation checker.', 'myautotriage' ),
 				),
 				array(
 					'question' => __( 'Can I keep my car if it is declared a total loss?', 'myautotriage' ),
@@ -129,7 +129,7 @@ function mat_get_tool_extras() {
 				array( 'slug' => 'gap-insurance-total-loss-still-owe-money', 'label' => __( 'Read: GAP insurance and total loss, will you still owe money?', 'myautotriage' ) ),
 				array( 'slug' => 'car-insurance-refund-calculator', 'label' => __( 'Car totaled? Work out the premium refund when you cancel the policy', 'myautotriage' ) ),
 				array( 'slug' => 'total-loss-valuation-checker', 'label' => __( 'Check the total loss valuation for money taken off', 'myautotriage' ) ),
-				array( 'slug' => 'total-loss-threshold-calculator', 'label' => __( 'Check whether your car should be totaled', 'myautotriage' ) ),
+				array( 'slug' => 'total-loss-threshold-calculator', 'label' => __( 'Check your car against your state\'s total loss rule', 'myautotriage' ) ),
 				array( 'slug' => 'totaled-car-payout-too-low-negotiate', 'label' => __( 'Read: how to push back on a low total loss payout', 'myautotriage' ) ),
 				array( 'slug' => 'insurance-underpayment-demand-letter-generator', 'label' => __( 'Dispute a low actual cash value with an underpayment demand letter', 'myautotriage' ) ),
 				array( 'slug' => 'demand-letter-generator', 'query' => array( 'type' => 'total-loss' ), 'label' => __( 'A higher car value shrinks the gap: send a total loss counter-offer', 'myautotriage' ) ),
