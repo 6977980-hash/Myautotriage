@@ -318,7 +318,7 @@ function mat_apply_content_fixes() {
 	// The survey's search title was cut off in results.
 	$survey = get_page_by_path( MAT_OUTCOMES_SURVEY_SLUG );
 	if ( $survey && 0 === strpos( (string) get_post_meta( $survey->ID, '_mat_meta_title', true ), 'Car Insurance Claim Survey: Share Your First Offer and Final Payout' ) ) {
-		update_post_meta( $survey->ID, '_mat_meta_title', 'Car Insurance Claim Survey: Your First Offer vs. Final Payout' );
+		update_post_meta( $survey->ID, '_mat_meta_title', 'Car Insurance Claim Survey: Your First Offer vs Final Payout' );
 	}
 
 	foreach ( mat_content_fixes_2026_12_26() as $fix ) {
