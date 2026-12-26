@@ -271,7 +271,7 @@ add_action( 'wp_loaded', 'mat_ensure_new_pages' );
  * re-run.
  */
 function mat_apply_content_fixes() {
-	$version = '13';
+	$version = '14';
 	if ( $version === get_option( 'mat_content_fixes_version' ) ) {
 		return;
 	}
@@ -319,6 +319,13 @@ function mat_apply_content_fixes() {
 	$survey = get_page_by_path( MAT_OUTCOMES_SURVEY_SLUG );
 	if ( $survey && 0 === strpos( (string) get_post_meta( $survey->ID, '_mat_meta_title', true ), 'Car Insurance Claim Survey: Share Your First Offer and Final Payout' ) ) {
 		update_post_meta( $survey->ID, '_mat_meta_title', 'Car Insurance Claim Survey: Your First Offer vs Final Payout' );
+	}
+
+	// A stored description said the state rule tells the insurer to total the
+	// car. Without it the page uses the one in the tools registry.
+	$tlt = get_page_by_path( 'total-loss-threshold-calculator' );
+	if ( $tlt && false !== strpos( (string) get_post_meta( $tlt->ID, '_mat_meta_description', true ), 'mean your insurer should total it' ) ) {
+		delete_post_meta( $tlt->ID, '_mat_meta_description' );
 	}
 
 	foreach ( mat_content_fixes_2026_12_26() as $fix ) {
@@ -520,6 +527,9 @@ function mat_content_fixes_2026_10_24() {
 		array( 'privacy-policy', 'page', '#October 26, 2026#s', 'December 26, 2026' ),
 		array( 'total-loss-threshold-calculator', 'page', '#once repair costs reach that share of the vehicle(\'|’)s value, it must be totaled\\.#s', 'once repair costs reach or pass that share of the vehicle\'s value, the law treats it as a total loss or requires a salvage title.' ),
 		array( 'totaled-car-payout-too-low-negotiate', 'post', '#the car is totaled once repairs reach a set share of its value, from 65% \\(Nevada\\) to 100% \\(Texas\\)\\.#s', 'once repairs reach or pass a set share of the car\'s value, from 65% (Nevada) to 100% (Texas), the law treats it as a total loss or requires a salvage title.' ),
+		// The thresholds are mostly salvage title rules, as the calculator says.
+		array( 'total-loss-threshold-calculator', 'page', '#States regulate when an insurer must declare a vehicle a total loss.*?(?=</p>)#s', 'State laws draw a line for a badly damaged car, and in many states that line decides when the car needs a salvage title, not when the insurer has to pay you for a total loss. A percentage-threshold state sets the line at a share of the car\'s value, from 65% to 100%; some laws need the repair cost to go over it, others only to reach it. A Total Loss Formula state adds the repair cost to the salvage value and compares the sum with the car\'s value. In the other states the law sets no number, so the insurer decides, and most use the same formula.' ),
+		array( 'total-loss-threshold-calculator', 'page', '#If your car is close to the line, understanding your state.*?(?=</p>)#s', 'The insurer makes the total loss decision, and it can usually total a car below the state\'s line when repairs plus salvage value come close to what the car is worth. Knowing the rule still helps: you can ask which test the insurer used, check its repair, salvage and value figures, and see whether a car that is being repaired is over the line for a salvage title.' ),
 	);
 }
 

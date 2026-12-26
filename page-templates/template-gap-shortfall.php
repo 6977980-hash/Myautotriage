@@ -68,7 +68,7 @@ wp_enqueue_script( 'mat-gap', MAT_URI . '/assets/js/calculators/gap-shortfall.js
 					<div class="mat-field">
 						<label for="mat-gap-ltv"><?php esc_html_e( 'GAP limit as % of car value (LTV cap)', 'myautotriage' ); ?></label>
 						<input type="number" id="mat-gap-ltv" min="100" max="200" step="1" placeholder="e.g. 125">
-						<span class="mat-field__hint"><?php esc_html_e( 'Many GAP contracts only cover a loan up to 125% to 150% of the car\'s value. Leave blank if yours has no cap.', 'myautotriage' ); ?></span>
+						<span class="mat-field__hint"><?php esc_html_e( 'Many GAP contracts only cover a loan up to 125% to 150% of the car\'s value. Leave blank if yours has no cap or you don\'t know it.', 'myautotriage' ); ?></span>
 					</div>
 					<div class="mat-field">
 						<label for="mat-gap-dedcap"><?php esc_html_e( 'Deductible GAP will cover, up to (USD)', 'myautotriage' ); ?></label>

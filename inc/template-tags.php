@@ -164,7 +164,7 @@ function mat_get_tools_registry() {
 		),
 		array(
 			'title'   => __( 'Total Loss Threshold Calculator', 'myautotriage' ),
-			'excerpt' => __( "See whether your state's total loss rule means your insurer should declare your car a total loss.", 'myautotriage' ),
+			'excerpt' => __( "Check your repair estimate against your state's total loss rule and the test most insurers use.", 'myautotriage' ),
 			'slug'    => 'total-loss-threshold-calculator',
 			'meta'    => __( "Is your car totaled? Check your state's total loss threshold or formula with your repair estimate and car value. All 50 states and DC, with citations.", 'myautotriage' ),
 			'seo_title' => __( 'Is My Car Totaled? Total Loss Threshold Calculator', 'myautotriage' ),

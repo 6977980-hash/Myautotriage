@@ -86,11 +86,11 @@ wp_enqueue_script( 'mat-tlt', MAT_URI . '/assets/js/calculators/total-loss-thres
 		mat_faq_block( array_merge( array(
 			array(
 				'question' => __( "What's the difference between a percentage threshold and the Total Loss Formula?", 'myautotriage' ),
-				'answer'   => __( 'A percentage-threshold state sets a share of the car\'s value (for example 75%) at which the law treats it as a total loss or requires a salvage title. Some laws say "more than" that share, others "that share or more". A Total Loss Formula (TLF) state instead adds the repair cost to the estimated salvage value and totals the car if that combined figure meets or exceeds the full value. Where state law sets no number, the insurer decides when repairs are uneconomical, and most insurers use the Total Loss Formula.', 'myautotriage' ),
+				'answer'   => __( 'A percentage threshold compares the repair cost with a share of the car\'s value, for example 75%. Some laws say "more than" that share, others "that share or more", and many of them decide when the car needs a salvage title rather than when the insurer must total it. The Total Loss Formula instead adds the repair cost to the salvage value and compares the sum with the car\'s full value. Where state law sets no number, the insurer decides when repairs are uneconomical, and most insurers use the Total Loss Formula.', 'myautotriage' ),
 			),
 			array(
 				'question' => __( 'Can I ask my insurer to repair a car they want to total, or vice versa?', 'myautotriage' ),
-				'answer'   => __( 'In most states you can push back on the valuation or the repair estimate, but the insurer generally decides whether to total a car based on the numbers. An independent appraisal is the usual way to challenge that decision.', 'myautotriage' ),
+				'answer'   => __( 'You can ask, but the insurer generally decides, and it can total a car below the state\'s threshold when repairs plus salvage value come close to the car\'s value. Challenge the numbers it used: an independent repair estimate, the salvage bid, and comparable cars for the value.', 'myautotriage' ),
 			),
 		), mat_tool_extra_faqs( 'total-loss-threshold-calculator' ) ) );
 		?>

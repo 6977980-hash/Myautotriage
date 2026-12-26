@@ -492,3 +492,18 @@ test( 'the evidence packet has the record, not the notes to self', async () => {
 	assert.deepEqual( page.problems, [] );
 	await page.context().close();
 } );
+
+test( 'GAP says when no loan-to-value cap was applied', async () => {
+	const at = ( v ) => tool( GAP, 'gap', { payoff: 21500, acv: 17000, deductible: 1000, 'has-gap': 'yes', ...v } );
+	assert.match( await at( { dedcap: 0 } ), /LTV cap not applied\. Check your GAP contract/ );
+	assert.match( await at( {} ), /LTV cap not applied/ );
+	assert.doesNotMatch( await at( { ltv: 125 } ), /LTV cap not applied/ );
+	assert.doesNotMatch( await at( { 'has-gap': 'no' } ), /LTV cap not applied/ );
+} );
+
+test( 'the total loss page treats state thresholds as mostly salvage title rules', async () => {
+	const html = await ( await fetch( BASE + '/total-loss-threshold-calculator/' ) ).text();
+	assert.doesNotMatch( html, /must declare a vehicle|law actually requires|should be totaled|insurer should total/ );
+	assert.match( html, /that line decides when the car needs a salvage title/ );
+	assert.match( html.match( /<script type="application\/ld\+json">[\s\S]*?FAQPage[\s\S]*?<\/script>/ )[0], /needs a salvage title rather than when the insurer must total it/ );
+} );

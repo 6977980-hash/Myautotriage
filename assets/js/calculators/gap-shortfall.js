@@ -21,6 +21,11 @@
 	var resultBox = document.getElementById( 'mat-gap-result' );
 	var usd = MAT.usd;
 
+	/** A blank cap may mean "none" or "I don't know", so say it was left out. */
+	function capNote( v ) {
+		return v.ltv === null ? '<p><strong>LTV cap not applied.</strong> Check your GAP contract: if it limits the loan to a share of the car\'s value, GAP may pay less than this.</p>' : '';
+	}
+
 	/**
 	 * Split the shortfall into what GAP should pay and what is left for the
 	 * borrower, using the contract details entered.
@@ -54,7 +59,7 @@
 			html += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
 		} );
 		html += '<tr class="mat-result-table__total"><td>Left for you to pay</td><td>' + usd( Math.round( youOwe ) ) + '</td></tr>';
-		html += '</tbody></table>';
+		html += '</tbody></table>' + capNote( v );
 
 		var why = [];
 		if ( v.pastDue > 0 ) {
@@ -129,6 +134,7 @@
 			} else if ( hasGap === 'yes' && detailed ) {
 				html += itemise( v, insurerPayout );
 			} else if ( hasGap === 'yes' ) {
+				html += capNote( v );
 				html += '<p style="margin-bottom:0;font-size:.9rem;">GAP coverage should generally pay this, minus common exclusions in your GAP contract: unpaid finance charges, extended warranties rolled into the loan, past-due payments, and often your deductible (some GAP policies cover the deductible up to a small cap, many don\'t). Read the exclusions section before filing.</p>';
 			} else if ( hasGap === 'unsure' ) {
 				html += '<p style="margin-bottom:0;font-size:.9rem;">Check before you assume you owe this. GAP is often sold inside the loan or lease contract under another name, such as "GAP waiver", "debt cancellation" or "guaranteed asset protection", and many leases include it automatically. Look at your finance contract or call the lender and ask whether the loan has GAP.</p>';

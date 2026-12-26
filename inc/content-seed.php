@@ -248,9 +248,9 @@ function mat_seed_tool_body_dv() {
 
 function mat_seed_tool_body_tlt() {
 	return '<h2>' . __( 'Percentage threshold vs. Total Loss Formula', 'myautotriage' ) . '</h2>'
-	. '<p>' . __( 'States regulate when an insurer must declare a vehicle a total loss in one of two ways. A percentage-threshold state sets a fixed percentage (commonly 70-100%) — once repair costs reach or pass that share of the vehicle\'s value, the law treats it as a total loss or requires a salvage title. A Total Loss Formula (TLF) state instead adds the estimated repair cost to the estimated salvage value; if that combined number meets or exceeds the vehicle\'s value, it\'s a total loss.', 'myautotriage' ) . '</p>'
+	. '<p>' . __( 'State laws draw a line for a badly damaged car, and in many states that line decides when the car needs a salvage title, not when the insurer has to pay you for a total loss. A percentage-threshold state sets the line at a share of the car\'s value, from 65% to 100%; some laws need the repair cost to go over it, others only to reach it. A Total Loss Formula state adds the repair cost to the salvage value and compares the sum with the car\'s value. In the other states the law sets no number, so the insurer decides, and most use the same formula.', 'myautotriage' ) . '</p>'
 	. '<h2>' . __( "Why this matters for your claim", 'myautotriage' ) . '</h2>'
-	. '<p>' . __( "If your car is close to the line, understanding your state's specific rule helps you evaluate whether your insurer's decision (to repair or to total) matches what the law actually requires — and gives you a factual basis to push back if it doesn't.", 'myautotriage' ) . '</p>';
+	. '<p>' . __( 'The insurer makes the total loss decision, and it can usually total a car below the state\'s line when repairs plus salvage value come close to what the car is worth. Knowing the rule still helps: you can ask which test the insurer used, check its repair, salvage and value figures, and see whether a car that is being repaired is over the line for a salvage title.', 'myautotriage' ) . '</p>';
 }
 
 function mat_seed_tool_body_gap() {
