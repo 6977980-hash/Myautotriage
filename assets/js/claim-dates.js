@@ -141,14 +141,22 @@ MAT.dates = ( function () {
 	}
 
 	/**
-	 * Who the state's rules cover, as a sentence, or '' when they apply.
-	 * party: 'own', 'other', or anything else for "not sure".
+	 * Why no deadline can be shown, as a sentence, or '' when at least one
+	 * applies. party: 'own', 'other', or anything else for "not sure".
+	 *
+	 * state.other lists the steps checked for a claim against the other
+	 * driver's insurer: true (same rule), false (own policy only) or a rule
+	 * of its own. A step that isn't listed hasn't been confirmed.
 	 */
 	function scope( state, party ) {
 		if ( party === 'own' ) {
 			return '';
 		}
 		if ( party === 'other' ) {
+			var other = state.other || {};
+			if ( Object.keys( other ).some( function ( k ) { return other[ k ]; } ) ) {
+				return '';
+			}
 			return state.party === 'first'
 				? state.name + '\'s claim deadlines protect people claiming on their own policy. They don\'t set a date for the other driver\'s insurer.'
 				: 'We haven\'t confirmed that ' + state.name + '\'s claim deadlines cover claims against the other driver\'s insurer, so we can\'t give you an exact date.';
@@ -164,6 +172,22 @@ MAT.dates = ( function () {
 		var rule = ( state.rules || {} )[ step ];
 		var text = step === 'outer' ? ( state.rules || {} ).outer_text : state[ step ];
 		var blocked = scope( state, party );
+		if ( party === 'other' && ! blocked ) {
+			var other = state.other[ step ];
+			if ( ! other && rule ) {
+				return {
+					reason: other === false
+						? 'This deadline covers claims on your own policy only.'
+						: 'We haven\'t confirmed that this deadline covers claims against the other driver\'s insurer.',
+					notCovered: true,
+					text: text,
+				};
+			}
+			if ( other && other !== true ) {
+				rule = other;
+				text = other.text;
+			}
+		}
 		if ( ! rule ) {
 			return { reason: '', text: text };
 		}

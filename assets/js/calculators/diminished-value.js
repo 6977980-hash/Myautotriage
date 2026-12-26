@@ -1,14 +1,13 @@
 /**
  * Diminished Value (17c) Calculator.
  *
- * Implements the "17c formula" that originated in Mabry v. State Farm and is
- * still the baseline most insurers and appraisers start from:
+ * Implements 17c, one formula some insurers use. It is named after a
+ * paragraph of the settlement order that followed State Farm v. Mabry (Ga.
+ * 2001); no law requires it:
  *
  *   Diminished Value = Vehicle Value x 10% cap x Damage Multiplier x Mileage Multiplier
  *
- * This is a floor, not a ceiling — many public adjusters argue actual
- * diminished value is higher, especially on newer / low-mileage vehicles.
- * The UI says so; this file just does the arithmetic.
+ * The actual loss may be higher or lower, and the result says so.
  */
 (function () {
 	'use strict';
@@ -60,11 +59,11 @@
 		html += '<p class="mat-result-box__figure">' + MAT.usd( diminishedValue ) + '</p>';
 		html += '<p>Estimated diminished value using the 17c formula: ' + MAT.usd( baseCapped ) + ' (10% of the car\'s value) &times; ' + MAT.pct( damage.value ) + ' damage factor &times; ' + MAT.pct( mileageMult ) + ' mileage factor.</p>';
 		if ( damage.value === 0 ) {
-			html += '<p>17c gives $0 here; insurers using 17c will offer nothing. A licensed appraiser may still find market loss.</p>';
+			html += '<p>17c gives $0 here. That is the formula\'s answer, not proof that your car lost nothing: comparable sales or an appraisal may still show a loss.</p>';
 		} else if ( mileageMult === 0 ) {
-			html += '<p>The 17c formula gives nothing at 100,000 miles or more. An independent appraisal based on comparable sales is the only way to show a loss on a high-mileage car.</p>';
+			html += '<p>17c gives $0 at 100,000 miles or more. That is the formula\'s answer, not proof that your car lost nothing: comparable sales or an appraisal may still show a loss.</p>';
 		}
-		html += '<p style="font-size:.9rem;">Many public adjusters and independent appraisers argue the true diminished value on a well-documented claim is higher than this baseline, so use it as your starting point, not your ceiling. If the car already had accident history, expect the insurer to argue for less; there is no standard deduction for that.</p>';
+		html += '<p style="font-size:.9rem;">17c is one formula some insurers use. It is not required by law, and your actual loss may be higher or lower. Comparable sales or an appraisal are stronger evidence. If the car already had accident history, expect the insurer to argue for less; there is no standard deduction for that.</p>';
 		if ( letterUrl && diminishedValue > 0 ) {
 			html += '<p style="margin-bottom:0;"><a class="mat-btn mat-btn--accent" href="' + MAT.escape( letterUrl ) + '">Put ' + MAT.usd( diminishedValue ) + ' in a diminished value demand letter</a></p>';
 		}

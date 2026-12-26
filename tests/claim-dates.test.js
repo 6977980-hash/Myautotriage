@@ -55,10 +55,13 @@ test( 'agreeing an amount does not start the Texas payment clock', () => {
 	assert.equal( due( 'TX', 'pay', { agreed: '2026-12-23' } ), null );
 } );
 
-test( 'no dates for a claim against the other insurer, or when unsure', () => {
+test( 'dates against the other insurer only for steps checked for it, none when unsure', () => {
 	for ( const code of Object.keys( deadlines ) ) {
 		for ( const party of [ 'other', 'unsure', '' ] ) {
 			for ( const step of [ 'acknowledge', 'decide', 'pay' ] ) {
+				if ( party === 'other' && ( deadlines[ code ].other || {} )[ step ] ) {
+					continue;
+				}
 				assert.equal( due( code, step, { notice: '2026-12-01', proof: '2026-12-10', agreed: '2026-12-11', accepted: '2026-12-11' }, party ), null, code );
 			}
 		}
@@ -79,6 +82,37 @@ test( 'Georgia stops at 60 days from notice', () => {
 test( 'Washington uses the rule in force when the claim was reported', () => {
 	assert.equal( due( 'WA', 'decide', { notice: '2026-06-01', proof: '2026-06-10' } ), '2026-07-02' );
 	assert.equal( due( 'WA', 'decide', { notice: '2026-10-20' } ), '2026-11-19' );
+} );
+
+test( 'a rule for the other insurer names a real step, and its own text', () => {
+	for ( const [ code, s ] of Object.entries( deadlines ) ) {
+		for ( const [ step, rule ] of Object.entries( s.other || {} ) ) {
+			assert.ok( [ 'acknowledge', 'decide', 'pay' ].includes( step ), code );
+			if ( rule === true ) {
+				assert.ok( s.rules[ step ], `${ code } ${ step }` );
+			} else if ( rule ) {
+				assert.equal( rule.count, parseInt( rule.text, 10 ), `${ code } ${ step }` );
+			}
+			assert.ok( s.party !== 'first' && s.verified_on, code );
+		}
+	}
+} );
+
+test( 'claims against the other insurer follow their own rule', () => {
+	const at = ( code, step, given ) => due( code, step, given, 'other' );
+	assert.equal( at( 'CA', 'decide', { proof: '2026-06-01' } ), '2026-07-11' );
+	assert.equal( at( 'NJ', 'decide', { notice: '2026-06-01' } ), '2026-07-16' );
+	assert.equal( due( 'NJ', 'decide', { notice: '2026-06-01' } ), '2026-07-01' );
+	assert.equal( at( 'LA', 'pay', { proof: '2026-06-01' } ), null );
+	assert.equal( at( 'LA', 'pay', { agreed: '2026-06-01' } ), '2026-07-01' );
+	assert.equal( at( 'PA', 'decide', { proof: '2026-06-01' } ), null );
+} );
+
+test( 'New Hampshire changes on January 1, 2027', () => {
+	assert.equal( due( 'NH', 'acknowledge', { notice: '2026-12-31' } ), '2027-01-15' );
+	assert.equal( due( 'NH', 'acknowledge', { notice: '2027-01-01' } ), '2027-01-08' );
+	assert.equal( due( 'NH', 'pay', { notice: '2027-01-04', agreed: '2027-02-01' } ), '2027-02-08' );
+	assert.equal( due( 'NH', 'pay', { notice: '2026-12-01', agreed: '2026-12-10' } ), '2026-12-17' );
 } );
 
 test( 'invalid and missing dates give no date', () => {

@@ -19,9 +19,10 @@
 	var appealUrl = form.getAttribute( 'data-appeal-url' );
 	var dates = MAT.dates;
 
-	fetch( dataUrl ).then( function ( r ) { return r.json(); } ).then( function ( json ) {
+	var stateSelect = document.getElementById( 'mat-cd-state' );
+	var showLoadError = MAT.loadData( dataUrl, resultBox, stateSelect, function ( json ) {
 		claimData = json;
-		var select = document.getElementById( 'mat-cd-state' );
+		var select = stateSelect;
 		select.options[0].textContent = 'Choose your state';
 		var codes = Object.keys( json.all_states ).sort( function ( a, b ) {
 			return json.all_states[ a ].localeCompare( json.all_states[ b ] );
@@ -32,8 +33,6 @@
 			opt.textContent = json.all_states[ code ];
 			select.appendChild( opt );
 		} );
-	} ).catch( function () {
-		MAT.showError( resultBox, 'Could not load state data. Please refresh the page.' );
 	} );
 
 	function formatDate( t ) {
@@ -52,9 +51,27 @@
 		return small( 'Due by <strong>' + formatDate( r.due ) + '</strong>' + late + ', counted from ' + r.from + ( r.business ? ', not counting weekends or ' + r.holidays : '' ) + '.' + ( r.note ? ' ' + MAT.escape( r.note ) : '' ) );
 	}
 
+	/** The first date that comes before one it has to follow. */
+	function orderProblem( given ) {
+		var steps = [
+			[ 'proof', 'notice', 'The date the insurer had everything it asked for can\'t be before the date you reported the claim.' ],
+			[ 'agreed', 'notice', 'The settlement date can\'t be before the date you reported the claim.' ],
+			[ 'accepted', 'notice', 'The date the insurer accepted the claim can\'t be before the date you reported it.' ],
+		];
+		for ( var i = 0; i < steps.length; i++ ) {
+			var later = given[ steps[ i ][0] ];
+			var earlier = given[ steps[ i ][1] ];
+			if ( later !== null && earlier !== null && later < earlier ) {
+				return { error: steps[ i ][2], field: document.getElementById( 'mat-cd-' + steps[ i ][0] ) };
+			}
+		}
+		return null;
+	}
+
 	form.addEventListener( 'submit', function ( e ) {
 		e.preventDefault();
 		if ( ! claimData ) {
+			showLoadError();
 			return;
 		}
 		var select = document.getElementById( 'mat-cd-state' );
@@ -72,6 +89,11 @@
 			agreed: dates.parse( document.getElementById( 'mat-cd-agreed' ).value ),
 			accepted: dates.parse( document.getElementById( 'mat-cd-accepted' ).value ),
 		};
+		var problem = orderProblem( given );
+		if ( problem ) {
+			MAT.showError( resultBox, problem );
+			return;
+		}
 		var anyDate = Object.keys( given ).some( function ( k ) { return given[ k ] !== null; } );
 		var anyDue = false;
 		function row( label, step ) {
@@ -80,7 +102,7 @@
 			if ( anyDate && r.due ) {
 				extra = dueHtml( r );
 				anyDue = true;
-			} else if ( anyDate && party === 'own' && r.reason ) {
+			} else if ( r.notCovered || ( anyDate && ! dates.scope( state, party ) && r.reason ) ) {
 				extra = small( MAT.escape( r.reason ) );
 			}
 			return '<tr><th scope="row">' + label + '</th><td>' + MAT.escape( r.text ) + extra + '</td></tr>';

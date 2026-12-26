@@ -170,6 +170,9 @@ test( 'other fault rules, with their dates', async () => {
 	const at = ( state, fault, date = '' ) => tool( CF, 'cf', { state, damages: 10000, fault, date } ).then( headline );
 	assert.equal( await at( 'LA', 51, '2025-12-31' ), '$4,900' );
 	assert.equal( await at( 'LA', 51, '2026-01-01' ), '$0' );
+	assert.equal( await at( 'LA', 50.5 ), '$4,950' );
+	assert.equal( await at( 'LA', 50.99 ), '$4,901' );
+	assert.equal( await at( 'TX', 50.5 ), '$0' );
 	assert.equal( await at( 'NY', 60 ), '$4,000 or $0' );
 	assert.equal( await at( 'NY', 50 ), '$5,000' );
 	assert.equal( await at( 'FL', 60, '2022-05-01' ), '$4,000 or $0' );
@@ -190,6 +193,97 @@ test( 'GAP subtracts the deductible once, however the settlement is entered', as
 	}
 } );
 
+test( 'GAP deductible cover when the loan is below the car\'s value', async () => {
+	const at = ( dedcap ) => tool( GAP, 'gap', { payoff: 16800, acv: 17000, deductible: 1000, basis: 'before', 'has-gap': 'yes', dedcap } );
+	assert.match( await at( 500 ), /\$800 shortfall.*covers \$500 and leaves \$300.*owe the full \$800/ );
+	assert.match( await at( 1000 ), /covers \$800 and leaves \$0/ );
+	assert.match( await at( '' ), /GAP pays only the loan balance above/ );
+} );
+
+test( 'mini-tort cap follows the accident date', async () => {
+	const at = ( date ) => tool( '/michigan-mini-tort-calculator/', 'mt', { repair: 5000, collision: 'no', fault: 0, date } ).then( headline );
+	assert.equal( await at( '2020-07-01' ), '$1,000' );
+	assert.equal( await at( '2020-07-02' ), '$3,000' );
+	assert.equal( await at( '' ), '$3,000' );
+	assert.equal( headline( await tool( CF, 'cf', { ...mi, 'mi-vehicle': 5000, fault: 0, date: '2020-07-01' } ) ), '$1,000' );
+} );
+
+// ---- Diminished value ------------------------------------------------------
+
+test( '17c: the $960 case, every mileage break, and no claim that it is standard', async () => {
+	const DV = '/diminished-value-calculator/';
+	const at = ( value, mileage, damage ) => tool( DV, 'dv', { value, mileage, damage } );
+	assert.equal( headline( await at( 24000, 32000, 'moderate' ) ), '$960' );
+	const factors = [ [ 19999, 2400 ], [ 20000, 1920 ], [ 39999, 1920 ], [ 40000, 1440 ], [ 60000, 960 ], [ 80000, 480 ], [ 99999, 480 ], [ 100000, 0 ] ];
+	for ( const [ miles, want ] of factors ) {
+		assert.equal( headline( await at( 24000, miles, 'severe' ) ), '$' + want.toLocaleString( 'en-US' ), String( miles ) );
+	}
+	for ( const url of [ DV, '/diminished-value-by-state/', '/how-to-file-diminished-value-claim/', '/diminished-value-demand-letter-generator/', '/editorial-policy/' ] ) {
+		const page = await open( url );
+		const text = await page.locator( 'body' ).innerText();
+		assert.doesNotMatch( text, /industry-standard|as a floor|is a floor|only way|most insurers start|insurers (often )?start with|gives at least|standard 17c|well-established industry|comes from Mabry/i, url );
+		await page.context().close();
+	}
+} );
+
+// ---- Errors, loading and copying -------------------------------------------
+
+test( 'a new error replaces the old result and marks the field', async () => {
+	const page = await open( '/michigan-mini-tort-calculator/' );
+	await run( page, 'mt', { repair: 5000, collision: 'no' } );
+	await page.fill( '#mat-mt-repair', '' );
+	await page.click( '#mat-mt-form button[type=submit]' );
+	assert.equal( await page.locator( '#mat-mt-result' ).isVisible(), false );
+	assert.equal( await page.locator( '#mat-mt-repair' ).getAttribute( 'aria-invalid' ), 'true' );
+	await page.goto( BASE + '/claim-payment-deadline-by-state/' );
+	await page.locator( '#mat-cd-state option[value="TX"]' ).waitFor( { state: 'attached' } );
+	await page.click( '#mat-cd-form button[type=submit]' );
+	assert.equal( await page.locator( '#mat-cd-state' ).getAttribute( 'aria-invalid' ), 'true' );
+	await page.selectOption( '#mat-cd-state', 'TX' );
+	assert.equal( await page.locator( '#mat-cd-state' ).getAttribute( 'aria-invalid' ), null );
+	await page.context().close();
+} );
+
+test( 'a failed state list says so and can be retried', async () => {
+	for ( const [ url, id, file ] of [ [ '/claim-payment-deadline-by-state/', 'cd', /claim-deadlines\.json/ ], [ '/total-loss-threshold-calculator/', 'tlt', /total-loss-thresholds\.json/ ] ] ) {
+		const page = await open( '/tools/' );
+		let down = true;
+		await page.context().route( file, ( r ) => ( down ? r.fulfill( { status: 503, body: '' } ) : r.continue() ) );
+		await page.goto( BASE + url );
+		const box = page.locator( `#mat-${ id }-result` );
+		await box.locator( 'text=Could not load state data' ).waitFor();
+		assert.equal( await page.locator( `#mat-${ id }-state option` ).first().textContent(), 'States didn\'t load' );
+		down = false;
+		await box.locator( 'button' ).click();
+		await page.locator( `#mat-${ id }-state option[value="TX"]` ).waitFor( { state: 'attached' } );
+		assert.equal( await box.isVisible(), false );
+		await page.context().close();
+	}
+} );
+
+test( 'the letter can be copied when the clipboard is blocked', async () => {
+	const page = await open( '/diminished-value-demand-letter-generator/' );
+	const seen = await page.evaluate( async () => {
+		Object.defineProperty( navigator, 'clipboard', { value: undefined } );
+		const text = document.createElement( 'pre' );
+		text.textContent = 'Dear adjuster';
+		const btn = document.createElement( 'button' );
+		btn.textContent = 'Copy text';
+		document.body.append( text, btn );
+		window.MAT.copyText( text, btn );
+		return [ String( window.getSelection() ), btn.textContent ];
+	} );
+	assert.equal( seen[0], 'Dear adjuster' );
+	assert.match( seen[1], /Text selected/ );
+	await page.context().close();
+} );
+
+test( 'deadline lookup rejects dates in the wrong order', async () => {
+	const text = await tool( '/claim-payment-deadline-by-state/', 'cd', { state: 'TX', party: 'own', notice: '2026-12-10', proof: '2026-12-01' } );
+	assert.match( text, /can't be before the date you reported/ );
+	assert.doesNotMatch( text, /Due by/ );
+} );
+
 // ---- Deadlines -------------------------------------------------------------
 
 test( 'deadline lookup asks whose insurer and dates only own claims', async () => {
@@ -198,7 +292,8 @@ test( 'deadline lookup asks whose insurer and dates only own claims', async () =
 	assert.doesNotMatch( await at( 'other' ), /Due by/ );
 	assert.match( await at( 'other' ), /don't set a date for the other driver's insurer/ );
 	assert.doesNotMatch( await at( 'unsure' ), /Due by/ );
-	assert.match( await at( 'other', 'OH' ), /haven't confirmed/ );
+	assert.match( await at( 'other', 'OH' ), /December 16, 2026.*December 31, 2026.*own policy only/ );
+	assert.match( await at( 'other', 'NY' ), /haven't confirmed/ );
 	assert.match( await at( 'own', 'WY' ), /can't calculate an exact date/ );
 } );
 
@@ -263,11 +358,20 @@ test( 'lawsuit deadline uses the rule for the accident date', async () => {
 
 test( 'Texas total loss line is "more than", apart from the insurer\'s decision', async () => {
 	const at = ( repair, extra = {} ) => tool( '/total-loss-threshold-calculator/', 'tlt', { state: 'TX', acv: 15000, repair, ...extra } );
-	assert.match( await at( 14999 ), /^The insurer may total it/ );
+	assert.match( await at( 14999, { salvage: 2000 } ), /^The insurer may total it/ );
 	assert.match( await at( 15000 ), /^The insurer may total it.*go over \$15,000/ );
 	assert.match( await at( 15001 ), /^Over the Texas salvage title line/ );
 	assert.match( await at( 3000, { salvage: 13000 } ), /^The insurer may total it/ );
 	assert.match( await at( 5000 ), /^Likely repairable/ );
+} );
+
+test( 'no verdict from an assumed salvage value when it decides the answer', async () => {
+	const at = ( state, repair, extra = {} ) => tool( '/total-loss-threshold-calculator/', 'tlt', { state, acv: 10000, repair, ...extra } );
+	assert.match( await at( 'CT', 8000 ), /^Too close to call.*\$2,000/ );
+	assert.match( await at( 'CT', 6900 ), /^Likely repairable/ );
+	assert.match( await at( 'CT', 9000 ), /^Likely a total loss/ );
+	assert.match( await at( 'CT', 8000, { salvage: 1900 } ), /^Likely repairable/ );
+	assert.match( await at( 'AL', 8000 ), /^Likely a total loss/ );
 } );
 
 test( 'total loss boundaries in other states', async () => {

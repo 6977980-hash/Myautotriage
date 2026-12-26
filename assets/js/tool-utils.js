@@ -74,7 +74,88 @@ window.MAT = ( function () {
 		box.innerHTML = '<p role="alert">' + escape( result.error || result ) + '</p>';
 		box.hidden = false;
 		if ( result.field ) {
+			markInvalid( result.field );
 			result.field.focus();
+		}
+	}
+
+	/** Flag a field for screen readers until its value changes. */
+	function markInvalid( field ) {
+		field.setAttribute( 'aria-invalid', 'true' );
+		field.addEventListener( 'change', function () {
+			field.removeAttribute( 'aria-invalid' );
+		}, { once: true } );
+	}
+
+	/**
+	 * Load a tool's state data. If that fails, the error offers a retry and
+	 * the state list (select, optional) stops saying "Loading".
+	 * Returns a function that shows the error again, for a form submitted
+	 * after a failed load; it returns false when nothing has failed.
+	 */
+	function loadData( url, box, select, done ) {
+		var failed = false;
+		function show() {
+			if ( ! failed ) {
+				return false;
+			}
+			showError( box, 'Could not load state data. Check your connection and try again.' );
+			var btn = document.createElement( 'button' );
+			btn.type = 'button';
+			btn.className = 'mat-btn mat-btn--ghost';
+			btn.textContent = 'Try again';
+			btn.addEventListener( 'click', load );
+			box.appendChild( btn );
+			return true;
+		}
+		function load() {
+			if ( failed ) {
+				failed = false;
+				box.hidden = true;
+				if ( select ) {
+					select.options[0].textContent = 'Loading states…';
+				}
+			}
+			fetch( url ).then( function ( r ) {
+				if ( ! r.ok ) {
+					throw new Error( 'HTTP ' + r.status );
+				}
+				return r.json();
+			} ).then( done, function () {
+				failed = true;
+				if ( select ) {
+					select.options[0].textContent = 'States didn\'t load';
+				}
+				show();
+			} );
+		}
+		load();
+		return show;
+	}
+
+	/**
+	 * Copy the text of el. Where the browser blocks the clipboard, select
+	 * the text and say how to copy it, so the button never does nothing.
+	 */
+	function copyText( el, btn ) {
+		var label = btn.getAttribute( 'data-label' ) || btn.textContent;
+		btn.setAttribute( 'data-label', label );
+		function say( text, ms ) {
+			btn.textContent = text;
+			setTimeout( function () { btn.textContent = label; }, ms );
+		}
+		function select() {
+			var range = document.createRange();
+			range.selectNodeContents( el );
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange( range );
+			say( 'Text selected: press Ctrl+C or ⌘C, or hold and tap Copy', 6000 );
+		}
+		if ( navigator.clipboard && navigator.clipboard.writeText ) {
+			navigator.clipboard.writeText( el.textContent ).then( function () { say( 'Copied!', 1800 ); }, select );
+		} else {
+			select();
 		}
 	}
 
@@ -289,5 +370,5 @@ window.MAT = ( function () {
 		} );
 	}
 
-	return { num: num, nums: nums, showError: showError, showResult: showResult, usd: usd, pct: pct, longDate: longDate, slug: slug, escape: escape, toolLink: toolLink };
+	return { num: num, nums: nums, showError: showError, markInvalid: markInvalid, loadData: loadData, copyText: copyText, showResult: showResult, usd: usd, pct: pct, longDate: longDate, slug: slug, escape: escape, toolLink: toolLink };
 }() );

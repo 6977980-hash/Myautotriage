@@ -271,7 +271,7 @@ add_action( 'wp_loaded', 'mat_ensure_new_pages' );
  * re-run.
  */
 function mat_apply_content_fixes() {
-	$version = '11';
+	$version = '12';
 	if ( $version === get_option( 'mat_content_fixes_version' ) ) {
 		return;
 	}
@@ -311,6 +311,16 @@ function mat_apply_content_fixes() {
 			wp_update_post( array(
 				'ID'           => $post->ID,
 				'post_content' => $content,
+			) );
+		}
+	}
+
+	foreach ( mat_content_fixes_2026_12_26() as $fix ) {
+		$post = get_page_by_path( $fix[0], OBJECT, $fix[1] );
+		if ( $post && false !== strpos( $post->post_content, $fix[2] ) ) {
+			wp_update_post( array(
+				'ID'           => $post->ID,
+				'post_content' => wp_slash( str_replace( $fix[2], $fix[3], $post->post_content ) ),
 			) );
 		}
 	}
@@ -409,7 +419,7 @@ function mat_guide_glance_tables() {
 			'head' => array( __( 'Question', 'myautotriage' ), __( 'Short answer', 'myautotriage' ) ),
 			'rows' => array(
 				array( __( 'Who pays?', 'myautotriage' ), __( 'Usually the at-fault driver\'s insurer. Your own insurer only in a few states (Georgia, Oregon, Vermont, Washington) unless your policy excludes it.', 'myautotriage' ) ),
-				array( __( 'How much?', 'myautotriage' ), __( 'Insurers start with 17c: at most 10% of the car\'s value, cut for damage and mileage. A market appraisal is often higher.', 'myautotriage' ) ),
+				array( __( 'How much?', 'myautotriage' ), __( 'There is no set formula. Some insurers use 17c: at most 10% of the car\'s value, cut for damage and mileage. Comparable sales or an appraisal are stronger evidence.', 'myautotriage' ) ),
 				array( __( 'When?', 'myautotriage' ), __( 'After the repair is finished, within your state\'s property damage deadline.', 'myautotriage' ) ),
 				array( __( 'Evidence', 'myautotriage' ), __( 'Final repair invoice, photos, history report, and an appraisal or dealer quotes.', 'myautotriage' ) ),
 			),
@@ -581,3 +591,24 @@ function mat_set_menu_item_order( $item, $position ) {
 	}
 }
 add_action( 'wp_loaded', 'mat_apply_content_fixes' );
+
+/**
+ * Audit 2026-12-26 batch B: 17c is described as one formula some insurers
+ * use, not a standard, a minimum or a legal requirement. Plain-text swaps in
+ * stored pages; the old text is gone afterwards, so a second run does nothing.
+ */
+function mat_content_fixes_2026_12_26() {
+	return array(
+		array( 'diminished-value-calculator', 'page', 'The 17c formula, from the 2001 Georgia case Mabry v. State Farm, is the most commonly referenced starting point: it caps the base loss at 10% of the vehicle\'s value, then reduces that by a damage-severity factor and a mileage factor. Insurers frequently use it (or a close variant) as their opening number.', '17c is one formula some insurers use. It takes its name from paragraph 17(c) of the settlement order that followed the Georgia case State Farm v. Mabry (2001), and no state law requires it. It caps the base loss at 10% of the vehicle\'s value, then reduces that by a damage-severity factor and a mileage factor. Your actual loss may be higher or lower.' ),
+		array( 'diminished-value-calculator', 'page', 'Consider an independent appraisal if the 17c number feels low relative to comparable vehicle listings.', 'Collect comparable sales, with and without accident history, or an independent appraisal. Both are stronger evidence than a formula.' ),
+		array( 'diminished-value-demand-letter-generator', 'page', 'Pair this with the Diminished Value Calculator to back your number with the standard 17c formula.', 'The Diminished Value Calculator gives you a 17c estimate to start from. Comparable sales or an appraisal back your number better.' ),
+		array( 'editorial-policy', 'page', 'and well-established industry formulas (such as the 17c diminished value formula and state total-loss threshold rules)', 'and published formulas (such as state total-loss rules and the 17c diminished value formula, which some insurers use but no law requires)' ),
+		array( 'how-to-file-diminished-value-claim', 'post', 'Insurers start with 17c: at most', 'There is no set formula. Some insurers use 17c: at most' ),
+		array( 'how-to-file-diminished-value-claim', 'post', 'A market appraisal is often higher.', 'Comparable sales or an appraisal are stronger evidence.' ),
+		array( 'how-to-file-diminished-value-claim', 'post', 'How insurers work out the number: the 17c formula', 'One formula insurers use: 17c' ),
+		array( 'how-to-file-diminished-value-claim', 'post', 'Most insurers start from "17c", named after paragraph 17(c) of the settlement order in the Georgia <em>Mabry</em> case. Take', 'Some insurers use "17c", named after paragraph 17(c) of the settlement order that followed the Georgia <em>Mabry</em> case. No law requires it: Georgia\'s insurance department said in 2008 that it never endorsed a formula (Directive 08-P&amp;C-2). To run it, take' ),
+		array( 'how-to-file-diminished-value-claim', 'post', 'Why 17c is a floor, and how to show a higher number', 'What 17c leaves out, and what proves your loss better' ),
+		array( 'how-to-file-diminished-value-claim', 'post', 'The market often says otherwise, mostly on newer, low-mileage, luxury and in-demand cars. Three kinds of evidence beat the formula:', 'Your actual loss may be higher or lower than the formula says. These are stronger evidence of it:' ),
+		array( 'how-to-file-diminished-value-claim', 'post', 'It is most likely to pay off on newer, low-mileage or higher-value cars, where 17c falls furthest behind the market.', 'The more your car was worth before the crash, the easier it is for a better-supported number to cover that fee.' ),
+	);
+}

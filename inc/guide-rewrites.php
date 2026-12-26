@@ -84,8 +84,8 @@ function mat_guide_rewrite_content( $slug ) {
 				. '<li><strong>Texas:</strong> the Department of Insurance (Bulletin B-0027-00) says a liability insurer may owe a third-party claimant the loss of market value even after a complete repair. The Texas Supreme Court said in 2003 that your own policy doesn\'t (American Manufacturers v. Schaefer).</li></ul>'
 				. '<p>If you caused the accident, there is no third-party claim. Outside the four first-party states, the loss is usually yours.</p>'
 
-				. '<h2>How insurers work out the number: the 17c formula</h2>'
-				. '<p>Most insurers start from "17c", named after paragraph 17(c) of the settlement order in the Georgia <em>Mabry</em> case. Take 10% of the car\'s pre-accident value, then multiply by a damage factor and a mileage factor.</p>'
+				. '<h2>One formula insurers use: 17c</h2>'
+				. '<p>Some insurers use "17c", named after paragraph 17(c) of the settlement order that followed the Georgia <em>Mabry</em> case. No law requires it: Georgia\'s insurance department said in 2008 that it never endorsed a formula (Directive 08-P&amp;C-2). To run it, take 10% of the car\'s pre-accident value, then multiply by a damage factor and a mileage factor.</p>'
 				. mat_guide_table(
 					'17c damage factor',
 					array( 'Damage', 'Factor' ),
@@ -111,8 +111,8 @@ function mat_guide_rewrite_content( $slug ) {
 				)
 				. '<p>Example: a $24,000 car with moderate damage and 35,000 miles comes to $24,000 × 10% × 0.50 × 0.80 = $960. The <a href="' . $url( 'diminished-value-calculator' ) . '">diminished value calculator</a> does the same sum and shows each factor.</p>'
 
-				. '<h2>Why 17c is a floor, and how to show a higher number</h2>'
-				. '<p>17c caps the loss at 10% of the car\'s value before any cut, ignores how buyers of your model react to an accident record, and gives nothing at 100,000 miles or more. The market often says otherwise, mostly on newer, low-mileage, luxury and in-demand cars. Three kinds of evidence beat the formula:</p>'
+				. '<h2>What 17c leaves out, and what proves your loss better</h2>'
+				. '<p>17c caps the loss at 10% of the car\'s value before any cut, ignores how buyers of your model react to an accident record, and gives nothing at 100,000 miles or more. Your actual loss may be higher or lower than the formula says. These are stronger evidence of it:</p>'
 				. '<ul><li><strong>An independent appraisal</strong> based on comparable sales of your make, model, year and mileage, with and without accident history. Ask the appraiser for the fee up front and for a report written to support a demand.</li>'
 				. '<li><strong>Written trade-in quotes</strong> from dealers who have seen the history report. A quote that names the accident as the reason for the lower figure is strong evidence.</li>'
 				. '<li><strong>Your own history report.</strong> Pull the CARFAX or AutoCheck report and check how the accident is described. If it overstates the damage, dispute it with the report provider first; a wrong "structural damage" line costs you money whether you claim or not.</li></ul>'
@@ -120,7 +120,7 @@ function mat_guide_rewrite_content( $slug ) {
 				. '<h2>Step by step</h2>'
 				. '<ol><li><strong>Check you have a claim.</strong> Third party if the other driver was at fault; first party only in Georgia, Oregon, Vermont and Washington, and only if your policy doesn\'t exclude it.</li>'
 				. '<li><strong>Wait for the repair to finish.</strong> Keep the final invoice with every part and labor line, plus any supplements. Photos from before the repair matter if the insurer later plays down the damage.</li>'
-				. '<li><strong>Get your number.</strong> Run 17c, then decide whether an appraisal is worth its fee. It is most likely to pay off on newer, low-mileage or higher-value cars, where 17c falls furthest behind the market.</li>'
+				. '<li><strong>Get your number.</strong> Run 17c, then decide whether an appraisal is worth its fee. The more your car was worth before the crash, the easier it is for a better-supported number to cover that fee.</li>'
 				. '<li><strong>Send a written demand</strong> to the adjuster with the invoice, history report, appraisal or dealer quotes, and a date to respond by. The <a href="' . $url( 'diminished-value-demand-letter-generator' ) . '">diminished value demand letter generator</a> fills in your number from the calculator.</li>'
 				. '<li><strong>Log every reply.</strong> A <a href="' . $url( 'claim-diary' ) . '">claim diary</a> keeps dates and promises in one place, which matters if you escalate.</li>'
 				. '<li><strong>If the insurer refuses or lowballs,</strong> ask in writing for the basis of its figure, then answer it point by point. After that, your options are a complaint to your state insurance department, and on a third-party claim, a small claims case against the at-fault driver (see <a href="' . $url( 'small-claims-court-vs-insurance-claim' ) . '">small claims vs. an insurance claim</a>). On a first-party claim, check whether your policy\'s <a href="' . $url( 'insurance-appraisal-clause' ) . '">appraisal clause</a> covers the dispute.</li></ol>'

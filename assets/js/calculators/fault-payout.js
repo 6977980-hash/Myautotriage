@@ -25,7 +25,6 @@
 	var stateSelect = document.getElementById( 'mat-cf-state' );
 	var totalField = document.getElementById( 'mat-cf-total-field' );
 	var miFields = document.getElementById( 'mat-cf-mi' );
-	var MINI_TORT_CAP = 3000;
 
 	function syncFields() {
 		var mi = stateSelect.value === 'MI';
@@ -44,17 +43,21 @@
 		'slight_gross': 'a slight/gross negligence comparison',
 	};
 
-	fetch( form.getAttribute( 'data-json' ) ).then( function ( r ) { return r.json(); } ).then( function ( json ) {
+	var showLoadError = MAT.loadData( form.getAttribute( 'data-json' ), resultBox, null, function ( json ) {
 		facts = json;
 		if ( waiting ) {
 			form.requestSubmit();
 		}
-	} ).catch( function () {
-		MAT.showError( resultBox, 'Could not load state data. Please refresh the page.' );
 	} );
 
 	function stateLink( name ) {
 		return hubUrl ? '<p style="margin-bottom:0;"><a href="' + esc( hubUrl + MAT.slug( name ) + '/' ) + '">' + esc( name ) + ' claim laws, deadlines and small claims limit</a></p>' : '';
+	}
+
+	/** The citation, linked to the official text where we have read it. */
+	function ruleHtml( fault ) {
+		var cite = fault.source_url ? '<a href="' + esc( fault.source_url ) + '" rel="noopener" target="_blank">' + esc( fault.citation ) + '</a>' : esc( fault.citation );
+		return '<p style="font-size:.9rem;">Rule: ' + cite + '.' + ( fault.verified_on ? ' Official text checked ' + MAT.longDate( fault.verified_on ) + '.' : '' ) + '</p>';
 	}
 
 	function slightHtml( name, f, fault ) {
@@ -63,7 +66,7 @@
 		html += f === 0
 			? '<p>With no fault on your side, nothing is taken off your damages.</p>'
 			: '<p>You recover only if your negligence was slight compared with the other driver\'s, and then your damages are reduced in proportion. The law fixes no percentage for "slight"; a jury decides, so we can\'t turn ' + f + '% into a dollar figure.' + ( f >= 50 ? ' At ' + f + '% it is very unlikely that your share would count as slight.' : '' ) + '</p>';
-		html += '<p style="font-size:.9rem;">Rule: ' + esc( fault.citation ) + '.</p>';
+		html += ruleHtml( fault );
 		return html + stateLink( name );
 	}
 
@@ -73,7 +76,10 @@
 	 * benefits reduced at any fault; pain and suffering only past the
 	 * injury threshold, at 50% fault or less, with the car insured.
 	 */
-	function michiganHtml( v, f, fault ) {
+	function michiganHtml( v, f, fault, accident ) {
+		// $3,000 only for accidents after July 1, 2020 (MCL 500.3135(3)(e)).
+		var older = !! accident && accident <= '2020-07-01';
+		var cap = older ? 1000 : 3000;
 		var insured = document.getElementById( 'mat-cf-mi-insured' ).value === 'yes';
 		var threshold = document.getElementById( 'mat-cf-mi-threshold' ).value;
 		var share = ( 100 - f ) / 100;
@@ -92,7 +98,7 @@
 			}
 		}
 		var noAward = over ? 'Nothing at more than 50% fault.' : 'Nothing if your car didn\'t have the required no-fault insurance.';
-		add( 'Damage to your car', v.vehicle, over || ! insured ? 0 : Math.min( v.vehicle, MINI_TORT_CAP ) * share, over || ! insured ? noAward : 'Mini-tort: at most $3,000, less your share of the fault.' );
+		add( 'Damage to your car', v.vehicle, over || ! insured ? 0 : Math.min( v.vehicle, cap ) * share, over || ! insured ? noAward : 'Mini-tort: at most ' + MAT.usd( cap ) + ( older ? ' for accidents on or before July 1, 2020' : '' ) + ', less your share of the fault.' );
 		add( 'Medical bills and lost wages above your no-fault benefits', v.economic, v.economic * share, 'Reduced by your share of the fault, even above 50%.' );
 		add( 'Pain and suffering', v.pain, over || ! insured || threshold === 'no' ? 0 : v.pain * share, over || ! insured ? noAward : ( threshold === 'no' ? 'Only for death, serious impairment of body function or permanent serious disfigurement.' : 'Reduced by your share of the fault.' ), threshold === 'unsure' && ! over && insured );
 		var html = '<h3 style="margin-top:0;">Michigan: each loss has its own rule</h3>';
@@ -109,7 +115,7 @@
 	form.addEventListener( 'submit', function ( e ) {
 		e.preventDefault();
 		if ( ! facts ) {
-			waiting = true; // a shared link can submit before the data is here
+			waiting = ! showLoadError(); // a shared link can submit before the data is here
 			return;
 		}
 		var stateEl = document.getElementById( 'mat-cf-state' );
@@ -147,7 +153,7 @@
 			return;
 		}
 		if ( stateEl.value === 'MI' ) {
-			MAT.showResult( resultBox, michiganHtml( r.values, f, fault ) );
+			MAT.showResult( resultBox, michiganHtml( r.values, f, fault, document.getElementById( 'mat-cf-date' ).value ) );
 			return;
 		}
 		if ( fault.rule === 'slight_gross' ) {
@@ -161,7 +167,7 @@
 		var olderRule = !! ( fault.before && accident && accident < fault.before.date );
 		if ( olderRule ) {
 			unsettled = fault.before.unsettled || '';
-			fault = { rule: fault.before.rule, citation: fault.citation, note: unsettled || 'Your accident was before ' + MAT.longDate( fault.before.date ) + ', so the earlier rule applies. ' + ( fault.note || '' ) };
+			fault = { rule: fault.before.rule, citation: fault.citation, source_url: fault.source_url, verified_on: fault.verified_on, note: unsettled || 'Your accident was before ' + MAT.longDate( fault.before.date ) + ', so the earlier rule applies. ' + ( fault.note || '' ) };
 		}
 
 		var reduced = damages * ( 100 - f ) / 100;
@@ -177,8 +183,10 @@
 				why = barred ? 'At 50% or more of the fault, ' + name + ' bars recovery.' : 'Below 50% fault, your recovery is reduced by your share.';
 				break;
 			case 'bar_51':
-				barred = f > 50;
-				why = barred ? 'More than 50% at fault means you were more at fault than the other side, which bars recovery in ' + name + '.' : 'At 50% fault or less, your recovery is reduced by your share.';
+				// Louisiana's law bars at "fifty-one percent" itself, so 50.5%
+				// still recovers there.
+				barred = fault.bar_at ? f >= fault.bar_at : f > 50;
+				why = fault.bar_at ? ( barred ? 'At ' + fault.bar_at + '% or more of the fault, ' + name + ' bars recovery.' : 'Below ' + fault.bar_at + '% fault, your recovery is reduced by your share.' ) : barred ? 'More than 50% at fault means you were more at fault than the other side, which bars recovery in ' + name + '.' : 'At 50% fault or less, your recovery is reduced by your share.';
 				break;
 			default:
 				why = 'Your recovery is reduced by your share of the fault, however large it is.';
@@ -201,7 +209,7 @@
 		if ( fault.note && ! either ) {
 			html += '<p style="font-size:.9rem;">' + esc( fault.note ) + '</p>';
 		}
-		html += '<p style="font-size:.9rem;">Rule: ' + esc( fault.citation ) + '.</p>';
+		html += ruleHtml( fault );
 		html += stateLink( name );
 		MAT.showResult( resultBox, html );
 	} );

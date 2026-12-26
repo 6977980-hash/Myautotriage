@@ -1,9 +1,10 @@
 /**
  * Michigan Mini-Tort Calculator.
  *
- * Claim = min(damage not covered by insurance, $3,000) x (1 - your fault),
+ * Claim = min(damage not covered by insurance, cap) x (1 - your fault),
  * and $0 above 50% fault or if your car was uninsured
- * (MCL 500.3135(3)(e) and (4)). The statute doesn't say whether the cap
+ * (MCL 500.3135(3)(e) and (4)). The cap is $3,000 for accidents after
+ * July 1, 2020 and $1,000 up to that day. The statute doesn't say whether the cap
  * applies before or after the fault cut; capping first is the lower,
  * safer reading, and the result says so.
  */
@@ -19,7 +20,6 @@
 	var letterUrl = form.getAttribute( 'data-letter-url' );
 	var collisionEl = document.getElementById( 'mat-mt-collision' );
 	var dedField = document.getElementById( 'mat-mt-deductible-field' );
-	var CAP = 3000;
 
 	function syncDeductible() {
 		dedField.hidden = collisionEl.value !== 'yes';
@@ -38,11 +38,15 @@
 		if ( r.error ) {
 			errorBox.textContent = r.error;
 			errorBox.hidden = false;
+			resultBox.hidden = true;
 			r.field.focus();
 			return;
 		}
 		errorBox.hidden = true;
 		var v = r.values;
+		var accident = document.getElementById( 'mat-mt-date' ).value;
+		var older = !! accident && accident <= '2020-07-01';
+		var CAP = older ? 1000 : 3000;
 		var uncovered = hasCollision ? Math.min( v.deductible, v.repair ) : v.repair;
 		var capped = Math.min( uncovered, CAP );
 		var insured = document.getElementById( 'mat-mt-insured' ).value === 'yes';
@@ -65,11 +69,14 @@
 		}
 		html += '<tr class="mat-result-table__total"><td>Mini-tort to claim from the at-fault driver</td><td>' + MAT.usd( claim, true ) + '</td></tr>';
 		html += '</tbody></table>';
+		if ( older ) {
+			html += '<p>For accidents on or before July 1, 2020 the mini-tort cap is $1,000, not $3,000 (MCL 500.3135(3)(e)). An accident this old may also be past the deadline to sue, so check that with a lawyer first.</p>';
+		}
 		if ( ! hasCollision && v.repair > CAP && ! barred ) {
 			html += '<p style="font-size:.9rem;">The other ' + MAT.usd( v.repair - CAP, true ) + ' of the damage can\'t be recovered from the at-fault driver in Michigan; only collision coverage on your own policy would have paid it.</p>';
 		}
 		if ( v.fault > 0 && ! barred && uncovered > CAP ) {
-			html += '<p style="font-size:.9rem;">This applies the $3,000 cap before cutting for your fault, the lower reading of the statute. A court could apply the fault cut first.</p>';
+			html += '<p style="font-size:.9rem;">This applies the ' + MAT.usd( CAP ) + ' cap before cutting for your fault, the lower reading of the statute. A court could apply the fault cut first.</p>';
 		}
 		if ( claim > 0 && letterUrl ) {
 			html += '<p style="margin-bottom:0;"><a href="' + MAT.escape( letterUrl ) + '">Write a final demand letter before small claims court</a></p>';

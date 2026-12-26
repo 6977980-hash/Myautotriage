@@ -155,10 +155,40 @@ function mat_state_total_loss_is_over( $state ) {
 }
 
 /**
- * Whose claims a state's deadlines cover. "first" was checked against the
- * law; the rest have not been, and the page says so.
+ * The steps whose deadline also covers a claim against the other driver's
+ * insurer, as a phrase: "acknowledge your claim within 10 days, and ...".
+ * '' when none is confirmed. See "other" in assets/js/claim-dates.js.
+ */
+function mat_state_other_deadlines( $deadlines ) {
+	$labels = array(
+		'acknowledge' => __( 'acknowledge your claim', 'myautotriage' ),
+		'decide'      => __( 'accept or deny it', 'myautotriage' ),
+		'pay'         => __( 'pay', 'myautotriage' ),
+	);
+	$parts = array();
+	foreach ( $labels as $step => $label ) {
+		$rule = isset( $deadlines['other'][ $step ] ) ? $deadlines['other'][ $step ] : false;
+		if ( $rule ) {
+			$parts[] = $label . ' ' . mat_state_within( is_array( $rule ) ? $rule['text'] : $deadlines[ $step ] );
+		}
+	}
+	if ( count( $parts ) > 1 ) {
+		$last = array_pop( $parts );
+		return implode( ', ', $parts ) . ' and ' . $last;
+	}
+	return implode( '', $parts );
+}
+
+/**
+ * Whose claims a state's deadlines cover. "first" and the steps in "other"
+ * were checked against the law; the rest have not been, and the page says so.
  */
 function mat_state_deadline_scope( $state ) {
+	$other = $state['deadlines'] ? mat_state_other_deadlines( $state['deadlines'] ) : '';
+	if ( $other ) {
+		/* translators: %s: list of steps with their deadlines */
+		return sprintf( __( 'The table is for claims with your own insurer. On a claim against the other driver\'s insurer, that insurer must %s. We have not confirmed a deadline for any step not listed here.', 'myautotriage' ), $other );
+	}
 	if ( isset( $state['deadlines']['party'] ) && 'first' === $state['deadlines']['party'] ) {
 		return __( 'These deadlines protect people claiming on their own policy. They do not set a date for a claim against the other driver\'s insurer.', 'myautotriage' );
 	}
@@ -501,7 +531,11 @@ function mat_state_sources( $state ) {
 	foreach ( array( 'fault', 'lawsuit_deadline', 'small_claims' ) as $key ) {
 		if ( ! empty( $facts[ $key ]['citation'] ) ) {
 			$sources[] = array(
-				'label' => $facts[ $key ]['citation'],
+				'label' => $facts[ $key ]['citation'] . ( empty( $facts[ $key ]['verified_on'] ) ? '' : sprintf(
+					/* translators: %s: date */
+					__( ' (official text checked %s)', 'myautotriage' ),
+					date_i18n( 'F j, Y', strtotime( $facts[ $key ]['verified_on'] ) )
+				) ),
 				'url'   => isset( $facts[ $key ]['source_url'] ) ? $facts[ $key ]['source_url'] : '',
 			);
 		}

@@ -27,7 +27,7 @@ function mat_get_tool_extras() {
 	return array(
 
 		'diminished-value-calculator' => array(
-			'short' => __( 'Diminished value is the drop in a car\'s resale value after an accident, even after a good repair. Insurers often start with the 17c formula: 10% of the car\'s pre-accident value, cut by a damage factor and a mileage factor. It is usually claimed from the at-fault driver\'s insurer; only a few states allow it against your own.', 'myautotriage' ),
+			'short' => __( 'Diminished value is the drop in a car\'s resale value after an accident, even after a good repair. 17c is one formula some insurers use: 10% of the car\'s pre-accident value, cut by a damage factor and a mileage factor. It is not required by law, and your actual loss may be higher or lower. It is usually claimed from the at-fault driver\'s insurer; only a few states allow it against your own.', 'myautotriage' ),
 			'example' => array(
 				'title' => __( 'Worked example', 'myautotriage' ),
 				'html'  => '<p>' . __( 'A sedan worth $24,000 before the crash, with 32,000 miles and moderate damage to structure and panels:', 'myautotriage' ) . '</p>'
@@ -37,7 +37,7 @@ function mat_get_tool_extras() {
 					. '<li>' . __( 'Mileage factor (20,000–39,999 miles): $1,200 × 0.80 = $960', 'myautotriage' ) . '</li>'
 					. '</ul>'
 					. '<p>' . __( 'The 17c estimate is $960. The same car with 12,000 miles and major damage would come out at $2,400 × 0.75 × 1.00 = $1,800. If the car already had accident history before this crash, expect the insurer to argue for less. There is no standard deduction for that, so ask them to show how they got their number.', 'myautotriage' ) . '</p>'
-					. '<p>' . __( 'Treat the result as a floor for your negotiation, not a ceiling. On newer or low-mileage cars, an independent appraisal based on real resale comparisons often supports a higher number.', 'myautotriage' ) . '</p>',
+					. '<p>' . __( '17c is an estimate, not a minimum or a limit: your actual loss may be higher or lower. Comparable sales, with and without accident history, or an independent appraisal are stronger evidence.', 'myautotriage' ) . '</p>',
 			),
 			'faqs' => array(
 				array(

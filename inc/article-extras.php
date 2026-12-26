@@ -75,10 +75,10 @@ function mat_get_article_extras() {
 		),
 		'how-to-file-diminished-value-claim' => array(
 			'tools'        => array( 'diminished-value-calculator', 'diminished-value-demand-letter-generator', 'diminished-value-by-state' ),
-			'short_answer' => 'Diminished value is the resale value a car loses because an accident is on its history report, even after a good repair. Claim it from the at-fault driver\'s insurer; your own insurer pays it only in Georgia, Oregon, Vermont and Washington. Insurers start from the 17c formula, so back a higher number with an appraisal or dealer quotes.',
+			'short_answer' => 'Diminished value is the resale value a car loses because an accident is on its history report, even after a good repair. Claim it from the at-fault driver\'s insurer; your own insurer pays it only in Georgia, Oregon, Vermont and Washington. Some insurers use the 17c formula, which no law requires, so back your number with comparable sales, an appraisal or dealer quotes.',
 			'sources'      => array(
 				array(
-					'label' => 'State Farm Mutual Automobile Insurance Co. v. Mabry, 556 S.E.2d 114 (Ga. 2001), the Georgia case behind the 17c formula',
+					'label' => 'State Farm Mutual Automobile Insurance Co. v. Mabry, 556 S.E.2d 114 (Ga. 2001), the Georgia case that led to the 17c settlement order',
 					'url'   => '',
 				),
 				array(

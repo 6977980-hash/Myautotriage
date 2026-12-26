@@ -185,7 +185,7 @@ function mat_seed_pages() {
 			'slug'     => 'diminished-value-demand-letter-generator',
 			'title'    => __( 'Diminished Value Demand Letter Generator', 'myautotriage' ),
 			'template' => 'page-templates/template-demand-letter.php',
-			'content'  => '<p>' . __( 'Pair this with the Diminished Value Calculator to back your number with the standard 17c formula.', 'myautotriage' ) . '</p>',
+			'content'  => '<p>' . __( 'The Diminished Value Calculator gives you a 17c estimate to start from. Comparable sales or an appraisal back your number better.', 'myautotriage' ) . '</p>',
 		),
 		array(
 			'slug'     => 'small-claims-demand-letter-generator',
@@ -241,9 +241,9 @@ function mat_seed_pages() {
 function mat_seed_tool_body_dv() {
 	return '<h2>' . __( 'How the 17c diminished value formula works', 'myautotriage' ) . '</h2>'
 	. '<p>' . __( "After a repair, a car carries an accident history that most buyers and appraisal guides discount, even when the repair is invisible. Diminished value is the dollar difference between what your car would have sold for with a clean history and what it's worth now, with an accident on record.", 'myautotriage' ) . '</p>'
-	. '<p>' . __( 'The 17c formula, from the 2001 Georgia case Mabry v. State Farm, is the most commonly referenced starting point: it caps the base loss at 10% of the vehicle\'s value, then reduces that by a damage-severity factor and a mileage factor. Insurers frequently use it (or a close variant) as their opening number.', 'myautotriage' ) . '</p>'
+	. '<p>' . __( '17c is one formula some insurers use. It takes its name from paragraph 17(c) of the settlement order that followed the Georgia case State Farm v. Mabry (2001), and no state law requires it. It caps the base loss at 10% of the vehicle\'s value, then reduces that by a damage-severity factor and a mileage factor. Your actual loss may be higher or lower.', 'myautotriage' ) . '</p>'
 	. '<h2>' . __( 'How to strengthen a diminished value claim', 'myautotriage' ) . '</h2>'
-	. '<ul><li>' . __( 'Get a repair invoice that clearly documents the extent of the damage.', 'myautotriage' ) . '</li><li>' . __( 'Consider an independent appraisal if the 17c number feels low relative to comparable vehicle listings.', 'myautotriage' ) . '</li><li>' . __( 'Check whether your state allows first-party diminished value claims before filing against your own insurer.', 'myautotriage' ) . '</li></ul>';
+	. '<ul><li>' . __( 'Get a repair invoice that clearly documents the extent of the damage.', 'myautotriage' ) . '</li><li>' . __( 'Collect comparable sales, with and without accident history, or an independent appraisal. Both are stronger evidence than a formula.', 'myautotriage' ) . '</li><li>' . __( 'Check whether your state allows first-party diminished value claims before filing against your own insurer.', 'myautotriage' ) . '</li></ul>';
 }
 
 function mat_seed_tool_body_tlt() {
@@ -299,7 +299,7 @@ function mat_seed_page_contact() {
 function mat_seed_page_editorial() {
 	return '<p>' . __( 'MyAutoTriage publishes original guides and free tools about car insurance claims. This page explains how we research, write, and maintain that content.', 'myautotriage' ) . '</p>'
 	. '<h2>' . __( 'How we research', 'myautotriage' ) . '</h2>'
-	. '<p>' . __( 'Our guides are written from publicly available regulatory sources, insurer-published claims information, and well-established industry formulas (such as the 17c diminished value formula and state total-loss threshold rules). Where a rule varies by state or by insurer, we say so rather than presenting a single number as universal.', 'myautotriage' ) . '</p>'
+	. '<p>' . __( 'Our guides are written from publicly available regulatory sources, insurer-published claims information, and published formulas (such as state total-loss rules and the 17c diminished value formula, which some insurers use but no law requires). Where a rule varies by state or by insurer, we say so rather than presenting a single number as universal.', 'myautotriage' ) . '</p>'
 	. '<h2>' . __( 'How our tools work', 'myautotriage' ) . '</h2>'
 	. '<p>' . __( 'Every calculator on this site uses a transparent, published formula or a general industry rule of thumb — never a hidden or proprietary model — and states its assumptions on the same page. Our letter generators assemble a first draft from the information you provide; they do not access, store, or transmit your claim details anywhere.', 'myautotriage' ) . '</p>'
 	. '<h2>' . __( 'Corrections', 'myautotriage' ) . '</h2>'

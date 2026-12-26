@@ -21,10 +21,13 @@
 	var hubUrl = form.getAttribute( 'data-hub-url' );
 	var gapUrl = form.getAttribute( 'data-gap-url' );
 	var stateData = null;
+	var SALVAGE_LOW = 0.10;
+	var SALVAGE_HIGH = 0.30;
 	var usd = MAT.usd;
 	var esc = MAT.escape;
 
-	fetch( dataUrl ).then( function ( r ) { return r.json(); } ).then( function ( json ) {
+	var stateSelect = document.getElementById( 'mat-tlt-state' );
+	var showLoadError = MAT.loadData( dataUrl, resultBox, stateSelect, function ( json ) {
 		stateData = json;
 		// Fold in rule changes that have taken effect (same as
 		// mat_apply_effective_changes() in inc/state-laws.php).
@@ -41,7 +44,7 @@
 				}
 			} );
 		} );
-		var select = document.getElementById( 'mat-tlt-state' );
+		var select = stateSelect;
 		select.options[0].textContent = 'Choose your state';
 		var codes = Object.keys( json.states ).sort( function ( a, b ) {
 			return json.states[ a ].name.localeCompare( json.states[ b ].name );
@@ -52,13 +55,12 @@
 			opt.textContent = json.states[ code ].name;
 			select.appendChild( opt );
 		} );
-	} ).catch( function () {
-		MAT.showError( resultBox, 'Could not load state data. Please refresh the page.' );
 	} );
 
 	form.addEventListener( 'submit', function ( e ) {
 		e.preventDefault();
 		if ( ! stateData ) {
+			showLoadError();
 			return;
 		}
 
@@ -96,6 +98,9 @@
 		var more = state.comparator === 'gt';
 		var combined = repair + salvage;
 		var uneconomical = combined >= acv;
+		// With no salvage value entered, a car whose answer changes anywhere
+		// between 10% and 30% salvage gets no verdict from an assumed 18%.
+		var close = ! salvageGiven && repair + acv * SALVAGE_LOW < acv && repair + acv * SALVAGE_HIGH >= acv;
 		var limit = acv * ( state.threshold || 1 );
 
 		var sum = 'Repair estimate (' + usd( repair ) + ') + estimated salvage value (' + usd( Math.round( salvage ) ) + ( salvageGiven ? '' : ', a default 18% estimate' ) + ') = <strong>' + usd( Math.round( combined ) ) + '</strong> vs. a vehicle value of ' + usd( acv ) + '.';
@@ -120,6 +125,12 @@
 		// Insurer states have only this test; elsewhere it is a second answer.
 		html += '<p>' + ( state.type === 'percentage' ? '<strong>What the insurer may decide:</strong> it can total a car when repairs plus salvage value reach the car\'s value. ' : '' ) + sum + '</p>';
 
+		// A repair bill over a percentage line settles it without salvage.
+		close = close && ! ( state.type === 'percentage' && isTotal );
+		if ( close ) {
+			html += '<p><strong>Too close to call without a salvage value.</strong> The answer changes if your car\'s salvage value is above or below ' + usd( Math.round( acv - repair ) ) + ' (' + MAT.pct( ( acv - repair ) / acv ) + ' of its value). Ask the insurer for the salvage value or bid it used, enter it above and check again.</p>';
+		}
+
 		if ( state.note ) {
 			html += '<p>' + esc( state.note ) + '</p>';
 		}
@@ -135,12 +146,14 @@
 			links.push( '<a href="' + esc( hubUrl + MAT.slug( state.name ) + '/' ) + '">' + esc( state.name ) + ' claim deadlines and total loss rules</a>' );
 		}
 		var figure = 'Likely repairable';
-		if ( isTotal ) {
+		if ( close ) {
+			figure = 'Too close to call';
+		} else if ( isTotal ) {
 			figure = state.title_only ? 'Over the ' + state.name + ' salvage title line' : 'Likely a total loss';
 		} else if ( uneconomical ) {
 			figure = 'The insurer may total it';
 		}
-		if ( ( isTotal || uneconomical ) && gapUrl ) {
+		if ( ( isTotal || uneconomical || close ) && gapUrl ) {
 			links.push( '<a href="' + esc( MAT.toolLink( gapUrl, { 'gap-acv': acv } ) ) + '">Still owe on a loan? Check your GAP shortfall with this car value</a>' );
 		}
 

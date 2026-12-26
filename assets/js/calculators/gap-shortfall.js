@@ -117,7 +117,15 @@
 			html += '<p>This is the gap between what you owe and what your insurer is paying.</p>';
 			var detailed = v.pastDue > 0 || v.addOns > 0 || v.ltv !== null || v.dedCap !== null;
 			if ( hasGap === 'yes' && v.payoff <= v.acv ) {
-				html += '<p style="margin-bottom:0;font-size:.9rem;">This is your deductible. GAP pays only the loan balance above the car\'s value, unless your GAP contract also covers the deductible.</p>';
+				// The loan is below the car's value, so only the deductible is open.
+				var cover = v.dedCap === null ? 0 : Math.min( shortfall, v.dedCap, v.deductible );
+				html += '<p>This is part of your deductible, not a loan gap: you owe no more than the car was worth.</p>';
+				if ( cover > 0 ) {
+					html += '<p>You entered up to ' + usd( v.dedCap ) + ' of deductible cover. If your GAP contract pays that even when the loan is below the car\'s value, it covers ' + usd( Math.round( cover ) ) + ' and leaves ' + usd( Math.round( shortfall - cover ) ) + ' for you. If it pays only on top of a loan gap, you owe the full ' + usd( Math.round( shortfall ) ) + '.</p>';
+					html += '<p style="margin-bottom:0;font-size:.9rem;">Look for the deductible wording in the contract, or ask the GAP administrator in writing.</p>';
+				} else {
+					html += '<p style="margin-bottom:0;font-size:.9rem;">GAP pays only the loan balance above the car\'s value, unless your GAP contract also covers the deductible. If yours does, enter the amount under the contract details.</p>';
+				}
 			} else if ( hasGap === 'yes' && detailed ) {
 				html += itemise( v, insurerPayout );
 			} else if ( hasGap === 'yes' ) {

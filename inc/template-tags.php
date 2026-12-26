@@ -157,7 +157,7 @@ function mat_get_tools_registry() {
 		),
 		array(
 			'title'   => __( 'Diminished Value (17c) Calculator', 'myautotriage' ),
-			'excerpt' => __( 'Estimate how much value your car lost after an accident, using the same 17c formula insurers reference.', 'myautotriage' ),
+			'excerpt' => __( 'Estimate how much value your car lost after an accident, using 17c, one formula some insurers use.', 'myautotriage' ),
 			'slug'    => 'diminished-value-calculator',
 			'meta'    => __( "Free diminished value calculator using the 17c formula. Estimate how much resale value your car lost after an accident, then turn it into a demand letter.", 'myautotriage' ),
 			'seo_title' => __( 'Free Diminished Value Calculator (17c Formula)', 'myautotriage' ),

@@ -22,6 +22,9 @@ foreach ( mat_state_laws() as $mat_diary_state ) {
 		$item['pay']         = $mat_diary_state['deadlines']['pay'];
 		$item['party']       = $mat_diary_state['deadlines']['party'];
 		$item['rules']       = $mat_diary_state['deadlines']['rules'];
+		if ( ! empty( $mat_diary_state['deadlines']['other'] ) ) {
+			$item['other'] = $mat_diary_state['deadlines']['other'];
+		}
 		if ( ! empty( $mat_diary_state['deadlines']['holidays'] ) ) {
 			$item['holidays'] = $mat_diary_state['deadlines']['holidays'];
 		}
