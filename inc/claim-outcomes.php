@@ -417,7 +417,7 @@ function mat_outcomes_pages() {
 		MAT_OUTCOMES_SURVEY_SLUG => array(
 			__( 'Claim Outcome Survey', 'myautotriage' ),
 			'page-templates/template-outcome-survey.php',
-			__( 'Car Insurance Claim Survey: Share Your First Offer and Final Payout', 'myautotriage' ),
+			__( 'Car Insurance Claim Survey: Your First Offer vs Final Payout', 'myautotriage' ),
 			__( 'Settled a car insurance claim? Share the first offer, the final payment and what you did in between, anonymously. Your answer builds the Lowball Index.', 'myautotriage' ),
 		),
 		MAT_OUTCOMES_INDEX_SLUG  => array(

@@ -32,6 +32,7 @@ get_header();
 		<?php
 		if ( is_category() ) {
 			mat_category_tools_block();
+			mat_topic_links();
 		}
 		?>
 	<?php else : ?>

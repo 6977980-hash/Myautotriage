@@ -135,7 +135,7 @@ function mat_adjuster_phrases() {
 			'slug'      => 'your-claim-is-under-investigation',
 			'phrase'    => __( 'Your claim is still under investigation.', 'myautotriage' ),
 			'title'     => __( '"Your Claim Is Still Under Investigation": How Long Can They Take?', 'myautotriage' ),
-			'seo_title' => __( 'Claim "Still Under Investigation"? How Long Insurers Can Take', 'myautotriage' ),
+			'seo_title' => __( 'Claim "Still Under Investigation"? How Long It Can Take', 'myautotriage' ),
 			'meta'      => __( 'Weeks of "still under investigation"? Insurers have deadlines to acknowledge, decide and explain delays in writing. What the rules say and what to send.', 'myautotriage' ),
 			'short'     => __( 'Insurers don\'t get unlimited time. Under the NAIC model rules most states follow in some form, they must acknowledge a claim within 15 days, accept or deny within 21 days of your proof of loss, and if they need longer, tell you why in writing and update you every 45 days. Your state\'s exact deadlines may differ.', 'myautotriage' ),
 			'means'     => array(
@@ -200,7 +200,7 @@ function mat_adjuster_phrases() {
 			'slug'      => 'rental-coverage-is-ending',
 			'phrase'    => __( 'We\'re ending your rental on Friday.', 'myautotriage' ),
 			'title'     => __( '"We\'re Ending Your Rental": Can They Stop It Before Repairs Are Done?', 'myautotriage' ),
-			'seo_title' => __( 'Insurance Ending Rental Car Before Repairs Are Done? What to Do', 'myautotriage' ),
+			'seo_title' => __( 'Insurance Ending Rental Before Repairs Are Done? What to Do', 'myautotriage' ),
 			'meta'      => __( 'Rental cut off while your car is still in the shop? Whose claim it is decides the rules. What a reasonable rental period means and what to send the adjuster.', 'myautotriage' ),
 			'short'     => __( 'It depends whose insurance pays. On your own policy, rental reimbursement stops at the daily and total limits you bought. From the at-fault driver\'s insurer, most states let you recover loss of use for the period reasonably needed to repair or replace your car, which can run past an arbitrary cutoff when the delay isn\'t your fault.', 'myautotriage' ),
 			'means'     => array(
@@ -233,7 +233,7 @@ function mat_adjuster_phrases() {
 			'slug'      => 'we-use-aftermarket-parts',
 			'phrase'    => __( 'The estimate uses aftermarket parts.', 'myautotriage' ),
 			'title'     => __( '"We Use Aftermarket Parts": Can You Insist on OEM Parts?', 'myautotriage' ),
-			'seo_title' => __( 'Can Insurance Make You Use Aftermarket or Used Parts? Your Rights', 'myautotriage' ),
+			'seo_title' => __( 'Can Insurance Use Aftermarket or Used Parts? Your Rights', 'myautotriage' ),
 			'meta'      => __( 'Insurance estimate lists aftermarket or non-OEM parts? When that\'s allowed, the quality standard they must meet, and how to ask for OEM parts.', 'myautotriage' ),
 			'short'     => __( 'Usually yes, unless your policy promises OEM parts. But under the NAIC model rule, an insurer can\'t require aftermarket crash parts unless they are at least equal to the original in fit, quality and performance, and some states require the estimate to identify them. You can pay the difference for OEM parts.', 'myautotriage' ),
 			'means'     => array(
@@ -371,7 +371,7 @@ function mat_adjuster_phrases() {
 			'slug'      => 'use-our-preferred-shop',
 			'phrase'    => __( 'You\'ll need to use one of our preferred shops.', 'myautotriage' ),
 			'title'     => __( '"Use One of Our Preferred Shops": Can You Choose Your Own?', 'myautotriage' ),
-			'seo_title' => __( 'Do I Have to Use the Insurance Company\'s Preferred Body Shop?', 'myautotriage' ),
+			'seo_title' => __( 'Do I Have to Use the Insurer\'s Preferred Body Shop?', 'myautotriage' ),
 			'meta'      => __( 'Adjuster says you must use their preferred body shop? Usually you can pick your own. What if your shop\'s estimate is higher, and who guarantees the repair.', 'myautotriage' ),
 			'short'     => __( 'Generally you can choose your own repair shop, and many states have laws against insurers steering you. If your shop\'s estimate is higher, under the NAIC model rule the insurer must either pay the difference or name a shop that will do the repair for its estimate.', 'myautotriage' ),
 			'means'     => array(

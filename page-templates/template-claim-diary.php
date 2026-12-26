@@ -15,13 +15,17 @@ wp_enqueue_script( 'mat-diary', MAT_URI . '/assets/js/claim-diary.js', array( 'm
 
 $mat_diary_states = array();
 foreach ( mat_state_laws() as $mat_diary_state ) {
-	$item = array( 'name' => $mat_diary_state['name'] );
+	$item = array(
+		'name'      => $mat_diary_state['name'],
+		'regulator' => mat_state_regulator_name( $mat_diary_state ),
+	);
 	if ( $mat_diary_state['deadlines'] ) {
 		$item['acknowledge'] = $mat_diary_state['deadlines']['acknowledge'];
 		$item['decide']      = $mat_diary_state['deadlines']['decide'];
 		$item['pay']         = $mat_diary_state['deadlines']['pay'];
 		$item['party']       = $mat_diary_state['deadlines']['party'];
 		$item['rules']       = $mat_diary_state['deadlines']['rules'];
+		$item['citation']    = $mat_diary_state['deadlines']['citation'];
 		if ( ! empty( $mat_diary_state['deadlines']['other'] ) ) {
 			$item['other'] = $mat_diary_state['deadlines']['other'];
 		}
@@ -155,6 +159,7 @@ $mat_diary_letter = mat_url_for_slug( 'demand-letter-generator' );
 				<ol id="mat-diary-list" class="mat-diary-list"></ol>
 				<p id="mat-diary-empty" class="mat-field__hint"><?php esc_html_e( 'No entries yet. Add your first call or email above: even a short note with the date helps later.', 'myautotriage' ); ?></p>
 				<div class="mat-tool-actions">
+					<button type="button" id="mat-diary-packet-open" class="mat-btn mat-btn--primary mat-btn--sm" aria-expanded="false" aria-controls="mat-diary-packet-wrap"><?php esc_html_e( 'Make an evidence packet', 'myautotriage' ); ?></button>
 					<button type="button" id="mat-diary-copy" class="mat-btn mat-btn--ghost mat-btn--sm"><?php esc_html_e( 'Copy timeline', 'myautotriage' ); ?></button>
 					<button type="button" id="mat-diary-complaint" class="mat-btn mat-btn--ghost mat-btn--sm"><?php esc_html_e( 'Use in a complaint letter', 'myautotriage' ); ?></button>
 					<button type="button" id="mat-diary-backup" class="mat-btn mat-btn--ghost mat-btn--sm"><?php esc_html_e( 'Download a backup', 'myautotriage' ); ?></button>
@@ -169,9 +174,28 @@ $mat_diary_letter = mat_url_for_slug( 'demand-letter-generator' );
 				<p id="mat-diary-status" class="mat-field__hint" aria-live="polite"></p>
 				<textarea id="mat-diary-timeline" class="mat-diary-timeline" readonly hidden aria-label="<?php esc_attr_e( 'Timeline text', 'myautotriage' ); ?>"></textarea>
 			</section>
+
+			<section id="mat-diary-packet-wrap" class="mat-diary-packet-wrap" aria-labelledby="mat-diary-packet-title" hidden>
+				<h2 id="mat-diary-packet-title" tabindex="-1"><?php esc_html_e( 'Evidence packet', 'myautotriage' ); ?></h2>
+				<p><?php esc_html_e( 'A dated record of your claim to send with a letter or a complaint. Read it through first: everything below will be seen by whoever you send it to. It is made in your browser and nothing is sent to us.', 'myautotriage' ); ?></p>
+				<div class="mat-field">
+					<label for="mat-diary-packet-for"><?php esc_html_e( 'Who is it for?', 'myautotriage' ); ?></label>
+					<select id="mat-diary-packet-for">
+						<option value="insurer"><?php esc_html_e( 'The insurance company', 'myautotriage' ); ?></option>
+						<option value="regulator"><?php esc_html_e( 'My state insurance regulator', 'myautotriage' ); ?></option>
+					</select>
+				</div>
+				<div class="mat-field mat-field--check">
+					<label for="mat-diary-packet-notes"><input type="checkbox" id="mat-diary-packet-notes"> <?php esc_html_e( 'Include my notes to self (left out unless you tick this)', 'myautotriage' ); ?></label>
+				</div>
+				<div class="mat-tool-actions">
+					<button type="button" id="mat-diary-packet-print" class="mat-btn mat-btn--primary"><?php esc_html_e( 'Print or save as PDF', 'myautotriage' ); ?></button>
+				</div>
+				<div id="mat-diary-packet" class="mat-diary-packet"></div>
+			</section>
 		</div>
 
-		<?php mat_tool_disclaimer( __( 'Deadline dates are worked out from the rule text in our state data, counting business days as Monday to Friday without holidays. Some rules have conditions or exceptions, so check the statute on your state page before relying on a date.', 'myautotriage' ) ); ?>
+		<?php mat_tool_disclaimer( __( 'Deadline dates are worked out from the rule text in our state data, counting business days as Monday to Friday and leaving out federal holidays (in Texas, the state\'s legal holidays). Some rules have conditions or exceptions, so check the statute on your state page before relying on a date.', 'myautotriage' ) ); ?>
 
 		<div class="mat-page__content">
 			<?php the_content(); ?>
@@ -184,6 +208,8 @@ $mat_diary_letter = mat_url_for_slug( 'demand-letter-generator' );
 				<li><?php esc_html_e( 'Inspections, estimates, offers, payments and denials, with the amounts.', 'myautotriage' ); ?></li>
 				<li><?php esc_html_e( 'After a phone call, send a short email that sums it up, and log that too.', 'myautotriage' ); ?></li>
 			</ul>
+			<h2><?php esc_html_e( 'What goes in the evidence packet', 'myautotriage' ); ?></h2>
+			<p><?php esc_html_e( 'The packet turns your log into a document you can print or save as a PDF: the claim details, a numbered timeline, what the insurer promised and what came next, the deadlines your state sets for this claim with the law they come from, and a list of the documents to attach. Your notes to self stay out unless you choose to include them.', 'myautotriage' ); ?></p>
 		</div>
 
 		<?php mat_tool_extras( 'claim-diary' ); ?>

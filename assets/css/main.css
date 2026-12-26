@@ -289,6 +289,7 @@ button, input, select, textarea { font-family: inherit; font-size: 1rem; }
 .mat-short-answer { margin: 0 0 1.5em; padding: 1em 1.2em; border-left: 4px solid #0f4c5c; border-radius: 0 8px 8px 0; background: rgba(15, 76, 92, 0.06); }
 .mat-short-answer p { margin: 0; }
 .mat-short-answer__label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.8rem; margin-bottom: 0.4em !important; }
+.mat-rule-facts th[scope="row"] { width: 30%; min-width: 8em; }
 .mat-sources { margin: 2em 0 0; font-size: 0.92rem; }
 .mat-sources h2 { font-size: 1.1rem; margin: 0 0 0.5em; }
 .mat-sources ul { margin: 0; padding-left: 1.2em; }
@@ -379,6 +380,27 @@ button, input, select, textarea { font-family: inherit; font-size: 1rem; }
 .mat-diary-confirm { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; margin-top: 1em; font-weight: 600; }
 .mat-diary-timeline { width: 100%; min-height: 220px; margin-top: 1em; padding: .8em; border: 1px solid var(--mat-line); border-radius: var(--mat-radius-sm); font-family: inherit; }
 #mat-diary [hidden] { display: none !important; }
+.mat-diary-packet-wrap { margin-top: 2em; }
+.mat-diary-packet-wrap > h2 { font-size: 1.3rem; }
+.mat-diary-packet { margin-top: 1.4em; padding: 24px; background: #fff; border: 1px solid var(--mat-line); border-radius: var(--mat-radius); }
+.mat-diary-packet h2 { font-size: 1.25rem; margin-top: 0; overflow-wrap: anywhere; }
+.mat-diary-packet h3 { font-size: 1.05rem; margin: 1.4em 0 .4em; }
+.mat-diary-packet .mat-table-wrap { margin: .6em 0; }
+.mat-diary-packet .mat-table td { overflow-wrap: anywhere; vertical-align: top; }
+.mat-diary-packet__small { font-size: .88rem; color: var(--mat-ink-soft); }
+.mat-diary-packet__sign { margin-top: 2em; display: flex; flex-wrap: wrap; gap: .8em; }
+.mat-diary-packet__sign span { flex: 1 1 8em; border-bottom: 1px solid currentColor; }
+@media print {
+	/* "Print or save as PDF" on the claim diary: the packet only. */
+	body.mat-print-packet .mat-tool > .mat-container > :not(#mat-diary),
+	body.mat-print-packet #mat-diary > :not(.mat-diary-packet-wrap),
+	body.mat-print-packet .mat-diary-packet-wrap > :not(.mat-diary-packet) { display: none !important; }
+	body.mat-print-packet .mat-diary-packet-wrap { margin: 0; }
+	body.mat-print-packet .mat-diary-packet { border: 0; padding: 0; margin: 0; }
+	body.mat-print-packet .mat-table-wrap { overflow: visible; }
+	body.mat-print-packet .mat-table tr, body.mat-print-packet .mat-diary-packet h3 { break-inside: avoid; break-after: auto; }
+	body.mat-print-packet .mat-diary-packet h3 { break-after: avoid; }
+}
 
 /* Claim outcome survey and Lowball Index */
 .mat-out-steps { border: 1px solid var(--mat-line); border-radius: var(--mat-radius-sm); padding: .8em 1em; margin: 0 0 1.2em; }

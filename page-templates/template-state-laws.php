@@ -83,25 +83,12 @@ $meta  = mat_state_laws_meta();
 								<tr><th scope="row"><?php esc_html_e( 'Acknowledge your claim', 'myautotriage' ); ?></th><td><?php echo esc_html( $d['acknowledge'] ); ?></td></tr>
 								<tr><th scope="row"><?php esc_html_e( 'Accept or deny it', 'myautotriage' ); ?></th><td><?php echo esc_html( $d['decide'] ); ?></td></tr>
 								<tr><th scope="row"><?php esc_html_e( 'Pay after agreement', 'myautotriage' ); ?></th><td><?php echo esc_html( $d['pay'] ); ?></td></tr>
+								<?php foreach ( mat_state_deadline_facts( $state ) as $mat_fact_label => $mat_fact_html ) : ?>
+									<tr><th scope="row"><?php echo esc_html( $mat_fact_label ); ?></th><td><?php echo $mat_fact_html; // phpcs:ignore -- escaped in mat_state_deadline_facts() ?></td></tr>
+								<?php endforeach; ?>
 							</tbody>
 						</table>
 					</div>
-					<p><strong><?php echo esc_html( mat_state_deadline_scope( $state ) ); ?></strong></p>
-					<?php if ( ! empty( $d['note'] ) ) : ?>
-						<p><?php echo esc_html( $d['note'] ); ?></p>
-					<?php endif; ?>
-					<?php if ( ! empty( $d['citation'] ) ) : ?>
-						<p class="mat-field__hint">
-							<?php
-							if ( 0 === strpos( $d['citation'], 'No ' ) ) {
-								echo esc_html( $d['citation'] ) . '.';
-							} else {
-								/* translators: %s: legal citation */
-								printf( esc_html__( 'Rule: %s.', 'myautotriage' ), esc_html( $d['citation'] ) );
-							}
-							?>
-						</p>
-					<?php endif; ?>
 				<?php elseif ( $meta['default'] ) : ?>
 					<p><?php esc_html_e( 'We have not yet confirmed state-specific numbers here. Most states follow the NAIC model rules:', 'myautotriage' ); ?></p>
 					<ul>
@@ -322,7 +309,7 @@ $meta  = mat_state_laws_meta();
 					</ul>
 				<?php endif; ?>
 
-				<h2><?php esc_html_e( 'Free tools for your claim', 'myautotriage' ); ?></h2>
+				<h2><?php esc_html_e( 'Free tools and guides for your claim', 'myautotriage' ); ?></h2>
 				<ul>
 					<?php
 					$tool_links = array(
@@ -334,6 +321,8 @@ $meta  = mat_state_laws_meta();
 						'appeal-letter-generator'         => __( 'Claim denial appeal letter generator', 'myautotriage' ),
 						'diminished-value-calculator'     => __( 'Diminished value calculator', 'myautotriage' ),
 						'gap-insurance-shortfall-calculator' => __( 'GAP shortfall calculator', 'myautotriage' ),
+						'how-long-insurance-company-must-pay-claim' => __( 'Guide: how long an insurance company has to pay your claim', 'myautotriage' ),
+						'car-insurance-claim-denied-what-to-do' => __( 'Guide: what to do when a car insurance claim is denied', 'myautotriage' ),
 					);
 					// Tools that only apply in one state go first on that state's page.
 					$state_tools = array(

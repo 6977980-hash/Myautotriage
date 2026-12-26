@@ -187,7 +187,7 @@ function mat_state_deadline_scope( $state ) {
 	$other = $state['deadlines'] ? mat_state_other_deadlines( $state['deadlines'] ) : '';
 	if ( $other ) {
 		/* translators: %s: list of steps with their deadlines */
-		return sprintf( __( 'The table is for claims with your own insurer. On a claim against the other driver\'s insurer, that insurer must %s. We have not confirmed a deadline for any step not listed here.', 'myautotriage' ), $other );
+		return sprintf( __( 'The times above are for claims with your own insurer. On a claim against the other driver\'s insurer, that insurer must %s. We have not confirmed a deadline for any step not listed here.', 'myautotriage' ), $other );
 	}
 	if ( isset( $state['deadlines']['party'] ) && 'first' === $state['deadlines']['party'] ) {
 		return __( 'These deadlines protect people claiming on their own policy. They do not set a date for a claim against the other driver\'s insurer.', 'myautotriage' );

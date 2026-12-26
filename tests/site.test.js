@@ -404,3 +404,91 @@ test( 'Texas page says whose claims the deadlines cover', async () => {
 	assert.doesNotMatch( text, /\$15,000 or more/ );
 	await page.context().close();
 } );
+
+// ---- Search tags, rule facts and the evidence packet ----------------------
+
+test( 'missing and retired pages carry no canonical tag', async () => {
+	for ( const [ url, status ] of [ [ '/no-such-page-here/', 404 ], [ '/symptom/car-shakes/', 410 ] ] ) {
+		const res = await fetch( BASE + url );
+		assert.equal( res.status, status );
+		assert.doesNotMatch( await res.text(), /rel="canonical"|og:url/ );
+	}
+	assert.match( await ( await fetch( BASE + '/claim-diary/' ) ).text(), /rel="canonical" href="[^"]+\/claim-diary\/"/ );
+} );
+
+test( 'a state page shows where its deadline comes from', async () => {
+	const page = await open( '/car-insurance-claim-laws/texas/' );
+	const table = ( await page.locator( '.mat-page__content .mat-table' ).first().innerText() ).replace( /\s+/g, ' ' );
+	for ( const label of [ 'What starts the clock', 'Which claims it covers', 'Exceptions and notes', 'Source', 'Last checked' ] ) {
+		assert.ok( table.includes( label ), label );
+	}
+	assert.match( table, /542\.055.*official site/ );
+	assert.match( table, /own policy/ );
+	await page.context().close();
+} );
+
+test( 'tools with a rule behind them show its facts', async () => {
+	for ( const url of [ '/claim-payment-deadline-by-state/', '/comparative-fault-calculator/', '/michigan-mini-tort-calculator/', '/insurance-late-payment-interest-calculator/' ] ) {
+		const page = await open( url );
+		const text = await page.locator( '.mat-rule-facts' ).innerText();
+		assert.match( text, /Where it applies[\s\S]*Source[\s\S]*Last checked\s+\S/, url );
+		assert.deepEqual( page.problems, [] );
+		await page.context().close();
+	}
+} );
+
+test( 'the evidence packet has the record, not the notes to self', async () => {
+	const page = await open( '/claim-diary/' );
+	const field = ( id, v ) => page.fill( '#mat-diary-' + id, v );
+	await page.click( '#mat-diary-packet-open' );
+	assert.match( await page.locator( '#mat-diary-status' ).innerText(), /at least one entry/ );
+	await field( 'insurer', 'Acme <b>Mutual</b>' );
+	await field( 'claimno', '2026-77' );
+	await page.selectOption( '#mat-diary-state', 'TX' );
+	await field( 'reported', '2026-10-01' );
+	await field( 'pol', '2026-10-05' );
+	for ( const [ date, type, summary, promise, due ] of [
+		[ '2026-10-20', 'received', 'Adjuster called', 'Send the estimate', '2026-10-25' ],
+		[ '2026-10-21', 'note', 'Would settle for less', '', '' ],
+		[ '2026-11-10', 'offer', 'Offer of $4,100', '', '' ],
+	] ) {
+		await field( 'e-date', date );
+		await page.selectOption( '#mat-diary-e-type', type );
+		await field( 'e-summary', summary );
+		await field( 'e-promise', promise );
+		await field( 'e-due', due );
+		await page.click( '#mat-diary-entry button[type=submit]' );
+	}
+	await page.click( '#mat-diary-packet-open' );
+	const packet = page.locator( '#mat-diary-packet' );
+	let text = ( await packet.innerText() ).replace( /\s+/g, ' ' );
+	assert.match( text, /Prepared for Acme <b>Mutual<\/b>/ );
+	assert.match( text, /October 16, 2026 Logged October 20, 2026, 4 days after that date/ );
+	assert.match( text, /October 26, 2026 Logged November 10, 2026, 15 days after that date/ );
+	assert.match( text, /Send the estimate October 25, 2026 See no\. 2/ );
+	assert.match( text, /542\.055/ );
+	assert.doesNotMatch( text, /settle for less/ );
+	await page.selectOption( '#mat-diary-packet-for', 'regulator' );
+	await page.check( '#mat-diary-packet-notes' );
+	text = await packet.innerText();
+	assert.match( text, /Texas Department of Insurance/ );
+	assert.match( text, /settle for less/ );
+	// Printing shows the packet and nothing else.
+	await page.evaluate( () => { window.print = () => { window.printed = document.title; }; } );
+	await page.click( '#mat-diary-packet-print' );
+	assert.match( await page.evaluate( () => window.printed ), /^claim-record-2026-77-\d{4}-/ );
+	await page.emulateMedia( { media: 'print' } );
+	assert.ok( await packet.isVisible() );
+	for ( const other of [ '#mat-diary-claim', '#mat-diary-list', 'h1', '#mat-diary-packet-print', '.mat-next-steps' ] ) {
+		assert.equal( await page.locator( other ).first().isVisible(), false, other );
+	}
+	await page.emulateMedia( { media: 'screen' } );
+	// A change closes the preview; the other driver's insurer has no Texas dates.
+	await page.selectOption( '#mat-diary-party', 'other' );
+	assert.equal( await packet.isVisible(), false );
+	await page.click( '#mat-diary-packet-open' );
+	assert.doesNotMatch( await packet.innerText(), /Claim deadlines in/ );
+	assert.ok( ! page.sent.some( ( r ) => /Acme|2026-77/.test( r ) ) );
+	assert.deepEqual( page.problems, [] );
+	await page.context().close();
+} );

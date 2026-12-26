@@ -23,6 +23,7 @@ get_header();
 			?>
 		</div>
 		<?php mat_pagination(); ?>
+		<?php mat_topic_links(); ?>
 	<?php else : ?>
 		<?php get_template_part( 'template-parts/content', 'none' ); ?>
 	<?php endif; ?>
