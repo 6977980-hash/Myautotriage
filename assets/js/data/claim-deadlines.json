@@ -806,7 +806,7 @@
 				"pay": true
 			},
 			"verified_on": "2026-12-26",
-			"note": "New Hampshire's amended claim rule takes effect January 1, 2027. It counts calendar days and moves a deadline that falls on a weekend or legal holiday to the next business day. We use the older times for claims reported before that date; the rule itself doesn't say how it treats claims already open."
+			"note": "New Hampshire's amended claim rule applies to claims reported on or after January 1, 2027. It counts calendar days and moves a deadline that falls on a weekend or legal holiday to the next business day. We use the older times for claims reported before that date; the rule itself doesn't say how it treats claims already open."
 		},
 		"NJ": {
 			"name": "New Jersey",
