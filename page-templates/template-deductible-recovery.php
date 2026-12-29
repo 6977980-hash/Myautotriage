@@ -51,7 +51,7 @@ wp_enqueue_script( 'mat-dr', MAT_URI . '/assets/js/calculators/deductible-recove
 				</div>
 				<div class="mat-field">
 					<label for="mat-dr-claim"><?php esc_html_e( 'Your claim number', 'myautotriage' ); ?></label>
-					<input type="text" id="mat-dr-claim" placeholder="e.g. 2026-0001234">
+					<input type="text" id="mat-dr-claim" placeholder="e.g. 2027-0001234">
 				</div>
 			</div>
 			<p id="mat-dr-error" class="mat-form-error" role="alert" hidden></p>

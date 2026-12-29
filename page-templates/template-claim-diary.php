@@ -63,7 +63,7 @@ $mat_diary_letter = mat_url_for_slug( 'demand-letter-generator' );
 					</div>
 					<div class="mat-field">
 						<label for="mat-diary-claimno"><?php esc_html_e( 'Claim number', 'myautotriage' ); ?></label>
-						<input type="text" id="mat-diary-claimno" placeholder="e.g. 2026-0001234">
+						<input type="text" id="mat-diary-claimno" placeholder="e.g. 2027-0001234">
 					</div>
 				</div>
 				<div class="mat-field-row">
