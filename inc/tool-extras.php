@@ -168,7 +168,7 @@ function mat_get_tool_extras() {
 			'short' => __( 'When you cancel early, most insurers refund the unused premium pro rata: the share of the term you didn\'t use. Some keep a short-rate penalty, often about 10% of the unused premium. Texas has required pro-rata refunds on personal auto policies since September 1, 2026, and Florida caps the penalty at 10% unless the insurer justifies more.', 'myautotriage' ),
 			'example' => array(
 				'title' => __( 'Worked example', 'myautotriage' ),
-				'html'  => '<p>' . __( 'You paid $1,200 for a 12-month policy that started on January 1, 2026, and you cancel on May 1, 2026.', 'myautotriage' ) . '</p>'
+				'html'  => '<p>' . __( 'You paid $1,200 for a 12-month policy that started on January 1, 2027, and you cancel on May 1, 2027.', 'myautotriage' ) . '</p>'
 					. '<ul>'
 					. '<li>' . __( 'Days in the term: 365. Days used: 120. Days left: 245.', 'myautotriage' ) . '</li>'
 					. '<li>' . __( 'Unused premium: $1,200 × 245 ÷ 365 = $805.48', 'myautotriage' ) . '</li>'
@@ -214,8 +214,8 @@ function mat_get_tool_extras() {
 			'short' => __( 'Every state limits how long you have to sue after a car accident. For injury claims it is two years in 25 states and three years in 18, and from one to six years in the rest; property damage can have a different limit. The insurer does not have to warn you, and missing the date usually ends the claim.', 'myautotriage' ),
 			'example' => array(
 				'title' => __( 'Worked example', 'myautotriage' ),
-				'html'  => '<p>' . __( 'Your car was hit in Georgia on March 3, 2026. Georgia gives 2 years for injury lawsuits and 4 years for damage to property, so the last day to sue for injuries is March 3, 2028 and for car damage March 3, 2030.', 'myautotriage' ) . '</p>'
-					. '<p>' . __( 'If the at-fault insurer is still negotiating in late 2027, that is the time to get a lawyer\'s view, not after March 2028.', 'myautotriage' ) . '</p>',
+				'html'  => '<p>' . __( 'Your car was hit in Georgia on March 3, 2027. Georgia gives 2 years for injury lawsuits and 4 years for damage to property, so the last day to sue for injuries is March 3, 2029 and for car damage March 3, 2031.', 'myautotriage' ) . '</p>'
+					. '<p>' . __( 'If the at-fault insurer is still negotiating in late 2028, that is the time to get a lawyer\'s view, not after March 2029.', 'myautotriage' ) . '</p>',
 			),
 			'next' => array(
 				array( 'slug' => 'car-insurance-claim-laws', 'label' => __( 'Your state\'s fault rule, claim deadlines and small claims limit', 'myautotriage' ) ),
@@ -346,7 +346,7 @@ function mat_get_tool_extras() {
 			'short' => __( 'Many states make insurers pay interest when they owe a claim and pay it after the legal deadline. For claims with your own insurer, Texas adds 18% a year plus reasonable attorney\'s fees (Tex. Ins. Code § 542.060) and Michigan 12% a year; elsewhere the rate depends on the state\'s statute. Interest runs from the date payment was due to the date it was paid.', 'myautotriage' ),
 			'example' => array(
 				'title' => __( 'Worked example', 'myautotriage' ),
-				'html'  => '<p>' . __( 'Your Texas insurer agreed to pay $8,500 and the payment was due on March 1, 2026, but it arrived on May 15, 2026: 75 days late.', 'myautotriage' ) . '</p>'
+				'html'  => '<p>' . __( 'Your Texas insurer agreed to pay $8,500 and the payment was due on March 1, 2027, but it arrived on May 15, 2027: 75 days late.', 'myautotriage' ) . '</p>'
 					. '<p>' . __( 'Interest at 18% a year: $8,500 × 18% × 75/365 = $314.38, on top of the claim and reasonable attorney\'s fees.', 'myautotriage' ) . '</p>',
 			),
 			'next' => array(

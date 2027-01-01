@@ -41,7 +41,7 @@ wp_enqueue_script( 'mat-ap', MAT_URI . '/assets/js/generators/appeal-letter.js',
 				</div>
 				<div class="mat-field">
 					<label for="mat-ap-claim"><?php esc_html_e( 'Claim number', 'myautotriage' ); ?></label>
-					<input type="text" id="mat-ap-claim" placeholder="e.g. 2026-0001234">
+					<input type="text" id="mat-ap-claim" placeholder="e.g. 2027-0001234">
 				</div>
 			</div>
 			<div class="mat-field-row">

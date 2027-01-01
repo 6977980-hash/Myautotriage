@@ -174,7 +174,7 @@ $guide   = isset( $variant_guides[ $slug ] ) ? $variant_guides[ $slug ] : $varia
 				</div>
 				<div class="mat-field">
 					<label for="mat-dl-claim"><?php esc_html_e( 'Claim number', 'myautotriage' ); ?></label>
-					<input type="text" id="mat-dl-claim" placeholder="e.g. 2026-0001234">
+					<input type="text" id="mat-dl-claim" placeholder="e.g. 2027-0001234">
 				</div>
 			</div>
 			<div class="mat-field-row">
